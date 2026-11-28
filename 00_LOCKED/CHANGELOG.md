@@ -6,6 +6,17 @@
 
 ---
 
+### 2026-11-28 - BRANCH A CLOSE-OUT: 6m A-SCOPED PRODUCT SCAN + V1 VERDICT (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/BRANCH_A_STORY_CARD.md` (intended story, as-coded gate order with file citations, suppression table with the S2 reading, explicit S2 statement, non-goals) and `06_RESEARCH/BRANCH_A_CLOSEOUT_6M_REPORT.md` (6m scan + verdict). New harness `06_RESEARCH/scripts/branch_a_closeout_6m.py`.
+- **Window:** M1 warm-up 2025-05-01, exec **2025-06-01 -> 2025-11-30** (M5) — the frozen 6m product calendar of `frozen_funnel_6m_new_contract.py`; 35,725 bars, 249 batches, 0 batch/menu errors, 33.1 min.
+- **Composition:** frozen product menu imported verbatim (`menu_trade_funnel.MenuCycle`), tier trigger subset narrowed to A at the instance level. No `04_SRC` edit, no constant/tier/session/ONE-STORY/C3 change.
+- **Funnel:** armed 286 -> 120 completions (66 POIs) -> 73 C3 rejects -> 47 routes -> 18 ONE-STORY + (6 session + 23 placed) -> **21 fills**; 2 placements never touched (misses 1.360 / 0.453).
+- **In-session:** 40/47 routes (85.1 %) and 23/23 placements; the 7 out-of-session routes = 6 session blocks (all 20:00-24:00 UTC) + 1 duplicate of a blocked twin.
+- **Findings:** ONE-STORY dominates by route count (38.3 %) but removes only duplicate proposals whose twin placed; session single-submit is the one **composition gap** (12.8 % of routes) and needs the global F7 parity ruling, not an engineer's flip.
+- **Verdict:** **V1** — A is functionally OK over 6m; scorecard `A -> ROUTED_WITH_FILLS` for A-owned episodes, while the recorded 3m mixed book stays `ROUTED_ONLY` (F wins the shared episodes). The three 3m events reappear unchanged in the 6m window (`poi-013339`/`poi-013537`/`poi-012314`).
+- **Harness perf (measurement only):** profile showed 20.5 M redundant candle inversions inside 3,287 A evaluations; harness-only inversion memo + `evaluate_at(hints=)` SeriesState feed, A/B **identical** `A_FUNNEL` and `MENU_COUNTERS`, 24x faster, 0/10,053 fail-loud verification mismatches. No production file changed.
+
 ### 2026-11-28 - BRANCH B DESIGN LOCK: B1/B2/B3 KILLED BY ARITHMETIC, B4 DEFER RECOMMENDED (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
 - **What:** design note `06_RESEARCH/BRANCH_B_DESIGN_LOCK.md` selects **one** disposition for Trigger B's non-routability (`BRANCH_B_ROOT_CAUSE.md` / `BRANCH_B_E2E_REPORT.md`). Design only — no production code, no test, no constant, no tier edit, no C3 edit.
