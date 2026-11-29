@@ -6,6 +6,21 @@
 
 ---
 
+### 2026-11-29 - BRANCH C CLOSE-OUT: 6m C-ONLY PRODUCT SCAN + `ROUTED_WITH_FILLS` (C-OWNED) (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/BRANCH_C_STORY_CARD.md` (intended ending-diagonal story, as-coded gate order with file citations, the C1 clock, residual deaths, reachable-vs-live claim) and `06_RESEARCH/BRANCH_C_CLOSEOUT_6M_REPORT.md` (6m C-only scan + verdict). New harness `06_RESEARCH/scripts/branch_c_closeout_6m.py`.
+- **Window:** M1 warm-up 2025-05-01, exec **2025-06-01 -> 2025-11-30** (M5) - the same frozen 6m product calendar as the A/B close-outs; 35,725 bars, 249 batches, 0 batch/menu errors, 18.0 min. 3m parity sub-run 3.1 min.
+- **Composition:** frozen product menu imported verbatim (`menu_trade_funnel.MenuCycle`), tier `trigger_types` narrowed **without changing the admission map**: DAY `(C,)` (C is in `_DAY_TRIGGERS`), H4/H1/M15 `()` (C is not in `_TIER_ADF`). No C injection onto mid tiers; no `04_SRC`, C1, C3, EQH, N, tier, session or ONE-STORY edit.
+- **Funnel:** armed 286 -> **2 completions / 2 POIs** -> **1 C3 reject** -> **1 route** -> **0 ONE-STORY** -> **0 session** -> **1 placed** -> **1 fill**. Arithmetic closes on every seam; `TRIGGER_MIX` 100 % C.
+- **Shape of the evidence:** one SHORT up-diagonal throw-over at 2025-11-25 09:00 UTC (H1 bar 3,401, terminal 3,395, terminal age 6, one bar after the C1 anchor; entry 4121.840 / SL 4155.585 / TP 4056.120, close 4115.709, ATR 16.43, London). `poi-015013` (4019.405-4158.685) closes 96.30 **inside** the body and passes C3; `poi-013346` (4161.165-4218.505) closes **45.456 (2.77 ATR) below** it and is rejected - not a boundary case.
+- **Route:** single POI, so ONE-STORY has nothing to collapse; submitted 09:00, placed ticket 1 (0.10 lots), filled 2025-11-25 09:00 in London. No session or risk block, no unfilled placement. No SL/TP outcome and no PnL is reported.
+- **3m C-only parity is exact:** 2 completions / 1 C3 / 1 route / 1 place / 1 fill, same bar and same plan (only the surviving nearby zone id differs); the 6m window adds **no** C completion in June-October - the event is genuinely rare (2 completions over 41 DAY episodes, one diagonal).
+- **Correction:** the mixed-book zero is **one-shot allocation**, not a C defect and not scarcity. F won that episode at H1 bar 1,746 (145 bars before C's pattern existed) and it is exactly the **C3-valid** POI; C's only surviving product completion is the 2.77-ATR-outside one. Mixed product path: 1 completion / 1 C3 / 0 routes; the C1 note's 3 completions were the superset scan. The F-conflict is **N = 1** and no priority or one-shot change is proposed.
+- **Episode denominator:** 652 episodes total but only **41 on the C-admissible DAY tier** (1 won / 29 expired without a plan / 11 active); 611 mid-tier episodes cannot produce a C plan. Arming map 286 -> 282 = 1 win + 3 adapter F6 `prune_terminal` retirements (no retire decisions in the ledger).
+- **Verdict:** **`ROUTED_WITH_FILLS` (C-owned)** - `C -> ROUTED_WITH_FILLS` for C-owned menu episodes; `C -> SIGNAL_ONLY` in the mixed product book; `LIVE_VALIDATION` not claimed. Not a (b) bug and not a (c) config defect, so **no code**.
+- **Harness perf (measurement only):** A/B close-out `SeriesState` hints, fail-loud - 16,929 router + 949 swing value checks, **0 mismatches** (a mismatch raises); value identity, not byte identity.
+- **Not authorised:** no C1 redeployment, no C3 widening, no EQH/N change, no session or ONE-STORY softening, no tier change/injection, no F edit, no expectancy/PF/edge claim.
+
 ### 2026-11-29 - BRANCH B CLOSE-OUT: 6m B-ONLY PRODUCT SCAN + `ARCHITECT_REOPEN` VERDICT (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
 - **What:** `06_RESEARCH/BRANCH_B_STORY_CARD.md` (intended story, as-coded gate order with file citations, B1–B3 kills, B4 vs B5, non-goals) and `06_RESEARCH/BRANCH_B_CLOSEOUT_6M_REPORT.md` (6m scan + verdict). New harness `06_RESEARCH/scripts/branch_b_closeout_6m.py`.
