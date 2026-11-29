@@ -6,6 +6,15 @@
 
 ---
 
+### 2026-11-29 - BRANCH D OFF FORMAL NOTE + FULL-BOOK ENGINEERING SCORECARD FREEZE (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/BRANCH_D_OFF_FORMAL_NOTE.md` (why D is OFF: frozen volume gate vs the A5 zero-volume ruling; what reopening requires; explicitly not probed for fills, explicitly not a silent bug) and `06_RESEARCH/FULL_BOOK_ENGINEERING_SCORECARD.md` (authoritative tag table F LIVE / A, B, C `ROUTED_WITH_FILLS` book-scoped / E `DARK_IN_WINDOW` / D `OFF (volume)`, with commit and report pointers, the fixed status vocabulary, the "full functional bot is not an equal mixed-book fill share" section, binding non-goals, and the Architect-only NEXT options).
+- **Why:** the tag measurement programme is finished; the record needed one authoritative status table and one formal OFF note so that no later reader re-opens D by accident or reads "only F fills" as A/B/C/E being dead code.
+- **D facts:** `trigger_d_two_bar.py:56-58` requires `engulfer.volume < engulfed.volume`; the accepted dataset is 0 nonzero-volume rows of 1,768,123, and the 12.9 GB tick file is all-zero too (A5, 2026-09-09, option (a)). D is admitted on **all four** tiers (`_DAY_TRIGGERS` = all; D in `_TIER_ADF`), so the zero is inside the trigger. No D book, superset or counterfactual was ever run: **no fill count of any kind exists**, and the per-trigger 0 is a completion count.
+- **Mixed-book statement:** `MULTI_BRANCH_FILLS: NO` - F 100 % of mixed-book fills (36 routes / 21 fills over 3m); A 3 routes / 0 fills; B, C, E 0. This is the expected arithmetic of the frozen one-shot / chronological-first-valid rule (F completes earliest), not a wiring defect. The 6m **mixed-book** per-branch counts remain **unmeasured** (each 6m close-out is a single-branch book and therefore an upper bound).
+- **Tag program: CLOSED for measurement.** NEXT = Architect program pick: ship F-led + honest scorecard | F7 resubmit | E1 design | B5 definition | multi-strategy plugins | Mode B stub. No option started.
+- **Frozen:** every branch rule, all thresholds, the tier table, C3, sessions, ONE-STORY, TP/SL/age/rank. No `04_SRC` edit, no `locked_constants` change, no run.
+
 ### 2026-11-29 - BRANCH E CLOSE-OUT: 6m E-ONLY SCAN + `DARK_IN_WINDOW` / DEFER (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
 - **What:** `06_RESEARCH/BRANCH_E_STORY_CARD.md` (intended RSI-divergence double top/bottom story, the EQH role as the frozen definition of "equal high", as-coded gate order with file citations, why 0 completions, non-goals) and `06_RESEARCH/BRANCH_E_CLOSEOUT_6M_REPORT.md` (6m scan + superset + EQH regime evidence + verdict). New harnesses `06_RESEARCH/scripts/branch_e_closeout_6m.py` and `branch_e_neckline_probe.py`.
