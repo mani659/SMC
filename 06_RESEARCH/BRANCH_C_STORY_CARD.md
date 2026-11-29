@@ -170,10 +170,11 @@ force-routing were refused on principle.
 
 One diagonal on **2025-11-25 09:00 UTC** (H1 bar 1891, terminal 1885, age 6): a
 SHORT up-diagonal throw-over into D1 supply; entry 4121.840, stop 4155.585,
-completion close 4115.709. The expiry-ignored superset scan produced **3**
-completions (three armed POIs); the **product path** evaluates only **2** of
-them, because the third POI never had a sweep episode and so never opened a
-confirmation window. Each of the three died at a different **frozen** gate:
+completion close 4115.709. The C1 **superset scan** produced **3** completions
+(three armed POIs, `from_bar = 0`, no episode window); the **product path**
+evaluates only **2** of them, because the third POI never had a sweep episode and
+so never opened a confirmation window. Each of the three died at a different
+**frozen** gate:
 
 | POI | Zone | What stopped the route |
 |---|---|---|
@@ -210,9 +211,9 @@ competition removed, does C route on its own?
 | Filled | **1** |
 
 Both completions are the same signal on the same bar (2025-11-25 09:00 UTC, H1
-bar 3,401, terminal 3,395, age 6, one bar after the anchor), long-lived inside
-the C1 window rather than on its edge. They differ only in the POI body they are
-judged against:
+bar 3,401, terminal 3,395, age 6, **one bar after the anchor**, i.e. at the start
+of the legal window with two bars of life left — not on a window edge). They
+differ only in the POI body they are judged against:
 
 | POI | Zone | Completion close | C3 |
 |---|---|---|---|
@@ -295,4 +296,5 @@ it remains accurate for the mixed book only.
   retry.**
 - **No other tag** (A/B/D/E/F) is analysed, fixed, opened or closed here.
 - **No implementation authorised by this card.** It states what is and what is
-  not true; a routable C is a design question the Architect owns.
+  not true. C is now measurably routable; changing the F/C allocation, C3, the
+  tier map or C's window is a design decision the Architect owns.

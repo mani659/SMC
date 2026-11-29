@@ -201,9 +201,10 @@ Both completions are the **same signal on the same bar**:
 | Terminal inside the zone band | True (both) |
 
 **Terminal-age distribution:** min 6, median 6, max 6 — a single event, not a
-population. **Bars after anchor:** min 1, median 1, max 1. Both completions sit
-in the *first half* of the three-bar window, i.e. they are not a boundary
-artefact of C1; they are comfortably inside the frozen life.
+population. **Bars after anchor:** min 1, median 1, max 1 — the completion sits **one bar
+after the anchor**, at the start of the legal window with two of its three bars
+remaining. It is therefore not a boundary artefact of C1 in either direction:
+neither the first bar the swing is knowable nor the last legal bar.
 
 **Completion rate, honestly:** **2 completions from 41 DAY-tier episodes**
 (4.9 %) over six months, and both come from **one** diagonal. Trigger C's
