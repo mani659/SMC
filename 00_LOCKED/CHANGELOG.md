@@ -1,10 +1,23 @@
 # CHANGELOG
 
 
-**Last Updated:** 2026-11-28
+**Last Updated:** 2026-11-29
 **Rules:** Every change to the project is recorded here. Format: date, session title, what was added/changed/fixed.
 
 ---
+
+### 2026-11-29 - BRANCH B CLOSE-OUT: 6m B-ONLY PRODUCT SCAN + `ARCHITECT_REOPEN` VERDICT (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/BRANCH_B_STORY_CARD.md` (intended story, as-coded gate order with file citations, B1–B3 kills, B4 vs B5, non-goals) and `06_RESEARCH/BRANCH_B_CLOSEOUT_6M_REPORT.md` (6m scan + verdict). New harness `06_RESEARCH/scripts/branch_b_closeout_6m.py`.
+- **Window:** M1 warm-up 2025-05-01, exec **2025-06-01 -> 2025-11-30** (M5) — the same frozen 6m product calendar as the A close-out; 35,725 bars, 249 batches, 0 batch/menu errors, 18.6 min.
+- **Composition:** frozen product menu imported verbatim (`menu_trade_funnel.MenuCycle`), tier `trigger_types` narrowed **without changing the admission map**: DAY `(B,)` (B is in `_DAY_TRIGGERS`), H4/H1/M15 `()` (B is not in `_TIER_ADF`). No B injection onto mid tiers; no `04_SRC`, constant, tier, C3, session or ONE-STORY edit.
+- **Funnel:** armed 286 -> **16 completions / 16 POIs** -> **13 C3 rejects** -> **3 routes** -> **2 ONE-STORY** + 1 submitted -> **0 session** + **1 placed** -> **1 fill**. Arithmetic closes on every seam.
+- **Shape of the evidence:** all 16 completions are one shared LONG B impulse at 2025-11-13 19:00 UTC (origin/stop 4096.845, entry 4170.885); 11 bands sit entirely outside the POI body, 2 intersect but the first close missed (+2.564 / +4.174), 3 closes are inside. The three passes are three nested D1 POIs of the **same zone 4153.465–4217.995**; ONE-STORY keeps `poi-012560` (placed 18:55, filled 19:00 NY) and retires the twins as duplicate proposals.
+- **Episode denominator:** 652 episodes total but only **41 on the B-admissible DAY tier** (3 won / 29 expired without a plan / 9 active); 604 mid-tier expiries are not B deaths (no B trigger admitted).
+- **Correction:** "B is arithmetically outside the body" holds only for the completions B receives in the **mixed** book. In the B-only book the C3-valid class is the `poi-004305`-class zone, which the mixed book gives to **F** (one-shot). 3m parity: mixed **5 / 5 / 0 / 0** vs B-only **11 / 10 / 1 route / 1 fill**; the extra six are exactly the F-won D1 POIs.
+- **Verdict:** **`ARCHITECT_REOPEN`** — routes/fills are not ~0, so the rule's second branch applies (document, no gate loosening, Architect re-open). Scorecard `B -> ROUTED_WITH_FILLS` for B-owned menu episodes; `B -> SIGNAL_ONLY` in the mixed product book; `LIVE_VALIDATION` not claimed.
+- **Harness perf (measurement only):** A-close-out `SeriesState` hints, fail-loud. The 6m first-2,500-bar A/B is counter-identity only (no B completion in the slice); decision identity on the completion path is the full-run fail-loud check: 16,902 router + 945 swing value checks, **0 mismatches**. A full un-hinted 3m A/B was attempted and abandoned as super-linear/infeasible. 1,118 s instead of hours.
+- **Not authorised:** no C3 widening, no fib retune, no tier change/injection, no ONE-STORY/session/R7 change, no B5 implementation, no F edit, no expectancy/PF/edge claim.
 
 ### 2026-11-28 - BRANCH A CLOSE-OUT: 6m A-SCOPED PRODUCT SCAN + V1 VERDICT (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
