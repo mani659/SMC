@@ -6,6 +6,21 @@
 
 ---
 
+### 2026-11-29 - BRANCH E CLOSE-OUT: 6m E-ONLY SCAN + `DARK_IN_WINDOW` / DEFER (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/BRANCH_E_STORY_CARD.md` (intended RSI-divergence double top/bottom story, the EQH role as the frozen definition of "equal high", as-coded gate order with file citations, why 0 completions, non-goals) and `06_RESEARCH/BRANCH_E_CLOSEOUT_6M_REPORT.md` (6m scan + superset + EQH regime evidence + verdict). New harnesses `06_RESEARCH/scripts/branch_e_closeout_6m.py` and `branch_e_neckline_probe.py`.
+- **Window:** M1 warm-up 2025-05-01, exec **2025-06-01 -> 2025-11-30** (M5) - the same frozen 6m product calendar as the A/B/C close-outs; 35,725 bars, 249 batches, 0 batch/menu errors, 17.9 min. 3m parity sub-run 3.2 min. A first 6m attempt was killed by a runner restart at bar 35,000/35,725 and wrote nothing; the reported pass is the complete rerun on unchanged code.
+- **Composition:** frozen product menu imported verbatim (`menu_trade_funnel.MenuCycle`), tier `trigger_types` narrowed **without changing the admission map**: DAY `(E,)` (E is in `_DAY_TRIGGERS`), H4/H1/M15 `()` (E is not in `_TIER_ADF`). No E injection onto mid tiers; no `04_SRC`, EQH, RSI, tier, C3, session or ONE-STORY edit.
+- **Funnel:** armed **286** (D1 96 / H4 47 / H1 64 / M15 79) -> **14,161 product-path E evaluations** -> **0 completions** -> **0 C3** -> **0 routes** -> **0 placed** -> **0 fills**. The funnel dies at its first stage; no downstream gate is reached.
+- **Superset scan (from_bar = 0, 285,984 opportunities):** S1 285,984 -> S2 111,056 -> **S3 EQH 352** -> S4 zone 66 -> S5 66 -> **S6 RSI divergence 66** -> **S7 first neckline break 0**; real trigger 0 signals, staged == real. Over six months the equality gate is **not** empty (it was 0 in Sep-Nov); the binding gate is the first-break stage.
+- **The one qualifying double top (2025-07-30):** H1 peaks 1,464 / 1,473 (gap **3.1 pips**), RSI **56.2015 -> 56.0208**, neckline 3321.655; second peak knowable at index 1,478 (`+5`), first body close beyond the neckline at index 1,476 (**peak2 + 3**) - the earlier-break guard therefore rejects it before E can ever see the pair. Three armed D1 SHORT POIs. Probe: **3/3 BREAK_BEFORE_KNOWABLE**, break lag 3 bars, 0 missed emissions.
+- **EQH regime (6m, in-window):** highs 181 swings / 180 adjacent pairs, min 3.1 pips, p10 22.5, median 132.5, **2 pairs <= 4.5 pips**; lows 181 / 180, min 1.37, p10 23.3, median 159.44, **3 within**. Equal highs exist over six months (none in three); the qualifying combination (EQH + zone + RSI + first break) is still zero.
+- **3m parity exact:** 68 D1 arms, 1,489 H1 bars, 101,252 opportunities, S2 30,180, S3 0 (S4-S7 0), 0 signals, 179 near-miss rows (0 within EQH, min 13.93 pips), H1 highs 93 / 92 pairs (min 6.7, median 184.1, 0 within) - every recorded number reproduces.
+- **Episode denominator:** 652 episodes total but only **41 on the E-admissible DAY tier** (29 expired without a plan / 12 active); the 611 mid-tier episodes cannot produce an E plan.
+- **Verdict:** **`DARK_IN_WINDOW` / DEFER (pattern + data)** - 0 completions triggers the pre-registered first branch. Not a (b) bug (production Wilder RSI, the qualifying pair does diverge, staged == real) and not a (c) config defect (E admitted on DAY, matrix-eligible, 96 D1 POIs armed), so **no code**.
+- **Finding recorded, not fixed (E1 candidate):** the "first neckline break" requirement is unsatisfiable when the break falls inside the 5-bar swing-confirmation lag - the C1 situation in a different gate. Any remedy changes what E trades and needs its own dated ruling and pre-registered measurement; **not implemented here**, and **EQH was not touched**.
+- **Not authorised:** no EQH/RSI/zone-band/expiry change, no tier change or injection, no C3/session/ONE-STORY softening, no A/B/C/D/F edit, no expectancy/PF/edge claim.
+
 ### 2026-11-29 - BRANCH C CLOSE-OUT: 6m C-ONLY PRODUCT SCAN + `ROUTED_WITH_FILLS` (C-OWNED) (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
 - **What:** `06_RESEARCH/BRANCH_C_STORY_CARD.md` (intended ending-diagonal story, as-coded gate order with file citations, the C1 clock, residual deaths, reachable-vs-live claim) and `06_RESEARCH/BRANCH_C_CLOSEOUT_6M_REPORT.md` (6m C-only scan + verdict). New harness `06_RESEARCH/scripts/branch_c_closeout_6m.py`.
