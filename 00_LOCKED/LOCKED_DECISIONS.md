@@ -25,10 +25,11 @@ amendment block here conflicts with older text, **the dated block is normative**
 | **A9** | No dual HTF→LTF confirmation chain; structure TFs give zones/bias, LTF gives the entry | §21c |
 | **A10** | ESSENCE signed page stays a record, its TP/SL rows superseded for product intent | ESSENCE header notice (D0) — no LOCKED body conflict |
 | **A11** | Trigger C's §24 clock starts when its terminal swing is observable (§27 N), keeping the frozen 3-bar life | §24b |
+| **A12** | Trigger E's "first neckline break" guard only scans bars during which the second peak was observable (§27 N); the frozen 15-bar expiry is unchanged | §24c |
 
 *No numeric constant is changed by any block in this register; `locked_constants.py`
-stays untouched. A1–A10 introduce no runtime behaviour; **A11** is a dated
-behavioural amendment to the §24 C anchor only (see §24b).*
+stays untouched. A1–A10 introduce no runtime behaviour; **A11** and **A12** are
+dated behavioural amendments to the §24 C and E anchors only (see §24b, §24c).*
 
 ---
 
@@ -761,6 +762,40 @@ is index arithmetic on data at or before the evaluation bar; it only delays
 expiry and never admits a bar the swing series does not contain.
 Design: `06_RESEARCH/BRANCH_C_DESIGN_LOCK.md`. Implementation:
 `06_RESEARCH/BRANCH_C_C1_IMPLEMENT_NOTE.md`.
+
+---
+
+### 24c. Amended 2026-11-30 — Trigger E break-search anchor (amendment E1A)
+
+The §24 E row ("15 bars after pattern completion") is unchanged in **number and
+anchor**. Only the *earlier-break guard's scan* is clarified: the double
+top/bottom pair is a §27 structural swing pair, and the second peak does not
+exist as data until `N` bars after its fractal. Scanning for an "earlier"
+neckline break from `peak2 + 1` therefore inspected bars during which the pair
+was structurally unobservable, and rejected E on a break it could never have
+seen (measured: the only qualifying 6m pattern breaks 2 bars before the pair
+becomes detectable).
+
+| Item | Normative value |
+|---|---|
+| Knowability anchor | `knowable_at = peak2.candle_index + N(confirm_tf)` — `Timeframe.n_bar_confirmation`: 5 for D1/H4/H1/W1, 3 for M30…M1 |
+| Earlier-break guard | scans `[knowable_at, bar)` — bars the pair was observable on |
+| Before the anchor | E must not fire (the pair is not knowable yet) |
+| Retro-acceptance | **none** — a break inside the blind window neither fires nor vetoes a break that is live at/after `knowable_at` (this is E1A, not E1B) |
+| `completion_index` | the first visible break bar, necessarily `≥ knowable_at`; the 15-bar window runs from there, unchanged |
+| Signal data | carries `knowable_at` next to `peak1_index`/`peak2_index` (audit instrumentation) |
+
+**Unchanged:** `TRIGGER_E_EXPIRY = 15`, `N_BAR_HTF = 5`, `N_BAR_LTF = 3`,
+`EQH_EQL_TOLERANCE = 4.5`, RSI(14)/Wilder, the `0.5×ATR` zone band, the
+neckline formula (`min low` between peaks), DAY admission, C3, sessions,
+ONE-STORY and the POI-episode gate (`peak2 ≥ from_bar`). **Lookahead-safe:** the
+anchor is index arithmetic on data at or before the evaluation bar; it only
+narrows what the guard may reject and never admits a bar `detect_swings` has
+not published.
+Design: `06_RESEARCH/E1_NECKLINE_KNOWABILITY_DESIGN.md`. Implementation and
+measurement: `06_RESEARCH/E1_IMPLEMENTATION_NOTE.md` (S1 FAIL — the anchor
+works, but the 6m product path still completes nothing because every completion
+precedes its POI's arm bar; the E row stays `DARK_IN_WINDOW`).
 
 ---
 

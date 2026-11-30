@@ -65,6 +65,13 @@ Measurement only: no EQH / RSI / threshold / tier / trigger / C3 / session /
 TP / SL / risk edit, no ``locked_constants`` edit, no A/B/C/D/F body touched,
 no expectancy/PF/edge claim.
 
+E1A (2026-11-30): reused unchanged for the implementation re-measure. Two
+read-only adjustments mirror the amendment — the completion rows carry the
+signal's stamped ``knowable_at`` (§24c R9), and the superset's staged S7
+replica uses the same knowable-anchored break window the trigger now uses
+(otherwise the diagnostic would attribute E1A fires to a stale guard). Object
+paths are redirected with ``BRANCH_E_OUT`` (e.g. results/e1_implement).
+
 Artifacts (gitignored): 06_RESEARCH/results/branch_e_closeout_6m/
   summary.json, completions.csv, c3_rejects.csv, routes.csv, episodes.csv,
   orders.csv, fills.csv, e_gate_funnel.csv, e_near_miss.csv,
@@ -592,6 +599,7 @@ class ETap:
                         "from_bar": getattr(context, "from_bar", None),
                         "peak1_index": peak1_idx,
                         "peak2_index": peak2_idx,
+                        "knowable_at": data.get("knowable_at"),
                         "rsi1": _num(r1),
                         "rsi2": _num(r2),
                         **geometry,
@@ -941,14 +949,18 @@ def superset_scan(menu: ProductMenuEngine, d1_pois: list) -> dict:
                                 h1s.candle_index + 1 : h2s.candle_index + 1
                             ]
                         )
+                        # §24 E (amendment E1A): the guard only inspects bars
+                        # during which the pair was knowable, i.e. from
+                        # ``peak2 + N`` on the H1 confirmation series.
+                        knowable_at = h2s.candle_index + N_H1
                         earlier_break = any(
                             ws_candles[i].close < neckline
-                            for i in range(h2s.candle_index + 1, bar)
+                            for i in range(knowable_at, bar)
                         )
                         broke = (
                             -ev_bar_close if not is_short else ev_bar_close
                         ) < neckline
-                        if not earlier_break and broke:
+                        if not earlier_break and broke and bar >= knowable_at:
                             stage_pass["S7_neckline_break"] += 1
                             staged = True
             if staged or signal is not None:

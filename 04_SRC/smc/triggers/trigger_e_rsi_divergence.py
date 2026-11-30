@@ -15,6 +15,13 @@ break is confirmed by a body close beyond it.
 STOP: beyond the pattern extreme (the second peak/trough).
 EXPIRY: TRIGGER_E_EXPIRY (15 bars) after pattern completion.
 
+AMENDMENT E1A (2026-11-30, LOCKED_DECISIONS §24c): the "first neckline break"
+guard only inspects bars during which the second peak was KNOWABLE — the scan
+starts at ``peak2.candle_index + N(confirmation TF)`` (§27), not at
+``peak2 + 1``. A break that happened while the pair was still invisible to
+``detect_swings`` neither fires nor vetoes a break that is live at
+knowability.
+
 Bearish (double top) is evaluated directly; the bullish double bottom
 mirrors price, swings and the POI zone into the inverted space, runs the
 same code path, and mirrors the resulting levels back (the
@@ -25,6 +32,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from smc.config.timeframe import Timeframe
 from smc.core.candle import Candle
 from smc.core.enums import Direction, TriggerType
 from smc.core.swing import Swing
@@ -53,6 +61,7 @@ class _DoublePattern:
     completion: int  # neckline-break bar
     peak1_index: int
     peak2_index: int
+    knowable_at: int  # first bar the pair is observable (§27 N after peak2)
     rsi1: float
     rsi2: float
 
@@ -95,6 +104,7 @@ class RsiDivergenceTrigger(Trigger):
                 data={
                     "peak1_index": pattern.peak1_index,
                     "peak2_index": pattern.peak2_index,
+                    "knowable_at": pattern.knowable_at,
                 },
             )
         # Bullish: run the same detection in the mirrored space. Phase C
@@ -134,6 +144,7 @@ class RsiDivergenceTrigger(Trigger):
             data={
                 "peak1_index": pattern.peak1_index,
                 "peak2_index": pattern.peak2_index,
+                "knowable_at": pattern.knowable_at,
             },
         )
 
@@ -183,10 +194,23 @@ def _detect(
     r2 = rsi[h2.candle_index] if h2.candle_index < len(rsi) else None
     if r1 is None or r2 is None or not r2 < r1:
         return None
+    # §24 E (amendment E1A, 2026-11-30): the earlier-break guard may only
+    # inspect bars during which the pair was KNOWABLE. ``detect_swings``
+    # reports a fractal only once N bars to its right exist (§27), so the
+    # second peak cannot be seen before ``candle_index + N``; the guard's
+    # window starts at knowability, not at ``peak2 + 1``. N is read from the
+    # confirmation series the swings were detected on
+    # (``Swing.timeframe``) — never from ``context.execution_timeframe``,
+    # which the router leaves at its M5 default even on an H1 series (the
+    # C1 trap). Two highs exist here by construction, so the impossible
+    # "no swing timeframe" case cannot arise.
+    knowable_at = h2.candle_index + Timeframe.n_bar_confirmation(h2.timeframe)
+    if bar < knowable_at:
+        return None  # the pair is not observable on this bar yet
     # Neckline = lowest low between the peaks; break = first body close below.
     neckline = min(c.low for c in candles[h1.candle_index + 1 : h2.candle_index + 1])
-    if any(candles[i].close < neckline for i in range(h2.candle_index + 1, bar)):
-        return None  # the neckline break already happened
+    if any(candles[i].close < neckline for i in range(knowable_at, bar)):
+        return None  # the neckline broke on a bar E could already observe
     if not candles[bar].close < neckline:
         return None
     return _DoublePattern(
@@ -195,6 +219,7 @@ def _detect(
         completion=bar,
         peak1_index=h1.candle_index,
         peak2_index=h2.candle_index,
+        knowable_at=knowable_at,
         rsi1=r1,
         rsi2=r2,
     )
