@@ -1,5 +1,63 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-11-30 - RELEASED TO MAIN: F7 + E1A (`PUSH_STATUS: PASS`, `CODE_CHANGED: NO` in this task)
+
+- **Authority:** Lead Architect *GIT COMMIT + PUSH - F7 + E1 (+ related governance/docs/tests)*. No logic edited in this task; no sub-bot and no A-isolation work started.
+- **Commits on `origin/main`:** `312af3f` **F7: backtest candidate outcomes + session soft resubmit** (`runner.py`, `pipeline_adapter.py`, `test_f7_resubmit_backtest.py`, `test_f5_f7_menu_lifecycle.py`, F7 design/impl notes, `measure_f7_a_rescues.py`) and `7a78690` **E1A: knowability-anchored neckline break search** (`trigger_e_rsi_divergence.py`, `test_trigger_e_rsi_divergence.py`, E1 design/impl notes, E2 design note, `LOCKED_DECISIONS` A12 / §24c, `e1_implement_probe.py`, `e2_episode_chronology_probe.py`, `branch_e_closeout_6m.py` read-only).
+- **Push:** `origin` = `https://github.com/mani659/SMC.git`, branch `main`, fast-forward `9d79a9d..7a78690`; `origin/main` == local HEAD; no force-push, no rebase conflicts (`origin/main` had not moved).
+- **Pre-flight:** `locked_constants.py` diff **empty**; full suite from `04_SRC` **1577 passed, 7 skipped**; secret/local-path scan on every staged file clean; `06_RESEARCH/results/**` and `07_DATA/**` confirmed gitignored and unstaged.
+- **Confirmed state on main:** F7 session-only soft resubmit with hard-block eviction (A 6m rescue 6/6); E1A removes the measured break-clock contradiction (superset first-break 0 -> 3, real trigger 3 signals) while the product path still completes 0 in the frozen 6m window. E2 design lock (`PASS`, `RECOMMENDED_OPTION: E2-1`) is on main as a **design-only** note.
+- **NEXT ACTION (single):** **Sub-bot operating model document + A-only isolation baseline** (Architect confirmed: sub-bot yes, first tag **A**; the E chapter stays open at E2-1 accept/rule). Sub-bot is **not** implemented in this task; E2-1 still awaits the Architect ruling (accept E2-1 / rule E2-5 product-OFF / commission E2-3).
+
+## 2026-11-30 - E2 DESIGN LOCK: TRIGGER E EPISODE CHRONOLOGY (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **Authority:** Lead Architect *E2 DESIGN LOCK ONLY - TRIGGER E EPISODE CHRONOLOGY*. E1A KEEP stands (accepted amendment); this task decides only whether a pre-episode E pattern may attach to a POI episode.
+- **Deliverable:** `06_RESEARCH/E2_EPISODE_CHRONOLOGY_DESIGN.md`; new read-only probe `06_RESEARCH/scripts/e2_episode_chronology_probe.py`; artifact `06_RESEARCH/results/e2_design/e2_episode_chronology_probe.json` (gitignored).
+- **Corrected anchor (measured):** the product path does not evaluate at the arm bar - `ProductMenuEngine._route_for` passes `from_bar` = first H1 close at/after the SWEEP close - so the E completion (bar 1,478) precedes its episode's first evaluation bar by **192 / 192 / 238** H1 bars (anchors 1,670 / 1,670 / 1,716), not the +20/+32/+200 measured against the arm bars. E's 15-bar window closed at 1,493, i.e. 177-223 bars before the earliest anchor.
+- **New measurements:** at the anchor the close is **3348.848 / 3348.848 / 3362.565**, i.e. **27.2 / 27.2 / 40.9 ABOVE** the neckline, so the break state is gone; inside the ~390-bar episode window the neckline is broken again exactly **12** times, first at H1 bar **1,802 = 2025-08-19 17:00 UTC, close 3317.315**; the POI zone bodies are not exported by the harness, so C3 for that bar is an explicit open question, not an invented answer.
+- **Options measured:** E2-1 episode-anchored attachment (**recommended**, no amendment, 0 completions - the correct outcome for this window); E2-2 drop `peak2 >= from_bar` (**inert**, 0, the pair is not in `highs[-2:]`); E2-3 carry-forward with pattern memory (1 candidate at bar 1,802, re-dates a completion 324 bars and stretches §24's 15 to the 390-bar window - rejected); E2-4 re-date at the arm bar (0 on the menu path, resets expiry by 20-32 bars - rejected); E2-5 product-OFF (Architect alternative, one tuple + card).
+- **No rule changed:** no `LOCKED_DECISIONS` §24d proposed (E2-1 changes nothing); `locked_constants.py`, `_DAY_TRIGGERS`, `_TIER_ADF`, EQH 4.5, RSI 14, zone band, C3, E1A, F7, session/ONE-STORY/risk all untouched; scorecard E stays `DARK_IN_WINDOW` with the qualifier "episode chronology, not a break-clock defect".
+- **NEXT ACTION (single):** **Architect accept E2-1** (record chronology residual; E stays DARK) / rule **E2-5 product-OFF** / commission **E2-3** as its own design lock. No implementation is authorised by the note; nothing committed.
+
+## 2026-11-30 - E1 IMPLEMENT: KNOWABILITY-ANCHORED BREAK SEARCH (E1A; `S1: FAIL`, `CODE_CHANGED: YES`)
+
+- **Authority:** Lead Architect accept E1A (`06_RESEARCH/E1_NECKLINE_KNOWABILITY_DESIGN.md`). Rulings enforced: E1A only, R1a N from the confirmation TF, no EQH/RSI/expiry change, S1 = 1…3 completions on the frozen 6m E path.
+- **Deliverables:** `06_RESEARCH/E1_IMPLEMENTATION_NOTE.md`; probe `06_RESEARCH/scripts/e1_implement_probe.py`; artifacts `06_RESEARCH/results/e1_implement/` (gitignored).
+- **Code:** `smc/triggers/trigger_e_rsi_divergence.py` `_detect` — the earlier-break guard now scans `range(knowable_at, bar)` with `knowable_at = h2.candle_index + Timeframe.n_bar_confirmation(h2.timeframe)` (the swings' confirmation TF, **never** `context.execution_timeframe`, which the router leaves at M5), plus a `bar < knowable_at` bar gate and `knowable_at` in the signal `data`. Neckline formula, first-visible-break semantics, RSI/Wilder, EQH 4.5, zone band, expiry 15, entry/stop geometry, DAY admission and C3 all unchanged.
+- **Tests:** `04_SRC/tests/test_trigger_e_rsi_divergence.py` 4 → **10** (fire at knowability; a pre-knowable break no longer vetoes a break live at knowability; a visible later break still rejects; no retro-acceptance; N-source trap H1 vs M5; pattern/RSI/zone regressions). Full suite **1577 passed, 7 skipped (145 s)**.
+- **Measurement (same frozen 6m window, warm-up 2025-05-01, exec 2025-06-01 → 2025-11-30):** 35,725 M5 bars / 249 batches / 0 errors / 21.8 min; 286 armed POIs, 652 episodes (41 DAY); **14,161 product-path E evaluations → 0 completions → 0 C3 → 0 routes → 0 placed → 0 fills**.
+- **E1A works (measured):** superset first-break stage **0 → 3** (S3 352 / S4 66 / S6 66 unchanged), real trigger **3 signals**, `STAGED_EQUALS_REAL: true`. The single 2025-07-30 pair (H1 peaks 1,464 / 1,473, gap 3.1 pips, RSI 56.2015 → 56.0208, neckline 3321.655) now completes at bar **1,478** = its knowability anchor.
+- **`S1: FAIL` and why (FAIL-LOUD, investigated):** every completion lies **before the arm bar of its own D1 POI episode** — completion bar 1,478 (close 2025-07-30 15:00 UTC) vs arm bars **1,498 / 1,510 / 1,678** (+20 / +32 / +200 H1 bars) — and E's frozen 15-bar window closes at **1,493**, before the earliest arm. Two frozen gates reject: POI-episode ownership (`peak2 ≥ from_bar`) and the §24 window. The residual is a **new defect class — episode chronology** (a pattern completing before its POI is swept/armed) — not the break clock, and not in E1A's scope. Nothing was widened to hide it.
+- **Governance:** `LOCKED_DECISIONS` §24c + register row **A12** (dated, normative); `locked_constants.py` 100 % untouched; no EQH / RSI / tier / C3 / F7 / session / ONE-STORY / risk edit; **scorecard not updated** (E stays `DARK_IN_WINDOW`, 0/0/0/0/0).
+- **NEXT ACTION (single):** **Architect ruling on E1** — E1-KEEP (accept the amendment, record the chronology residual) / E2 design lock (episode chronology) / E1C product-OFF / E-REVERT.
+
+## 2026-11-29 - F7 CANDIDATE OUTCOME PARITY & SESSION RESUBMIT IMPLEMENTED (STAGE 1 POST-SCORECARD; PASS)
+
+- **Authority:** Lead Architect approval of `06_RESEARCH/F7_RESUBMIT_DESIGN.md`. Rulings: Q1 session-boundary wakeup YES, Q2 spread NOT soft — session only, Q3 measure A 6m first.
+- **Deliverables:** `06_RESEARCH/F7_RESUBMIT_IMPLEMENTATION_NOTE.md`, `06_RESEARCH/results/f7_a_rescues_measurement.json`.
+- **Core scope implemented:**
+  - `smc/backtest/runner.py`: declared `supports_candidate_outcomes = True`, implemented `_notify_candidate_outcome`, wired at risk non-ENTER block, R7 deferred intent handoff to R9, and accepted placement.
+  - `smc/backtest/pipeline_adapter.py`: updated `_settle_menu_candidate` for hard block eviction vs session soft block; updated `_resubmit_menu_pending` for session-boundary wakeup (`is_allowed_session`); added `menu_dropped_hard_block` tracking.
+  - `04_SRC/tests/test_f7_resubmit_backtest.py`: 7 tests verifying outcome notifications, session hold/placement at open, hard block eviction, spread eviction, R9 deferral settlement, deadline expiry, and ONE-STORY deduplication.
+  - `04_SRC/tests/test_f5_f7_menu_lifecycle.py`: updated test mocks from `"news"`/`"breaker"` to `"session"` to reflect that news/breaker are now normative hard blocks.
+- **Full Test Suite:** 1571 passed, 7 skipped in 4.52s. Zero regressions.
+- **Branch A 6m Measurement (Q3):** All 6 of 6 (100.0%) session-blocked routes from the 6m close-out were rescued at 00:00 UTC (Asia open), yielding 6 placements and 3 immediate fills.
+- **Governance:** `LOGIC_CHANGED: YES` (backtest candidate outcome notification and session resubmission only). `locked_constants.py` 100% untouched.
+- **NEXT ACTION (single):** **Architect accept F7 implementation -> Stage 2 (E1 design) or mixed-book remeasurement.**
+
+## 2026-11-29 - F7 RESUBMIT DESIGN LOCKED (STAGE 1 POST-SCORECARD; NO PRODUCTION CODE, `LOGIC_CHANGED: NO`)
+
+- **Authority:** Lead Architect F7 Design Lock instruction (Stage 1 post-scorecard).
+- **Deliverable:** `06_RESEARCH/F7_RESUBMIT_DESIGN.md` (`DESIGN_LOCK_STATUS: PASS`).
+- **Core scope:** Resolves the backtest/forward execution parity gap where `BacktestRunner` evaluates entries once and discards session-blocked candidates (`BLOCK_SESSION` at 20:00–24:00 UTC), while `PaperRunner` already implements F7 candidate retry via `supports_candidate_outcomes = True`.
+- **Framing (S2):** Session is an operational trading-hours risk overlay, not part of setup confirmation. The 6 session blocks measured in Branch A 6m close-out (and 2 in 3m liveness) are an artifact of single-submission backtest composition.
+- **Normative Rules & Scope:**
+  - Soft Include: `BLOCK_SESSION` ("session") only.
+  - Hard Exclude: `BLOCK_NEWS`, `BLOCK_CIRCUIT_BREAKER`, `BLOCK_SAME_LEVEL`, `BLOCK_SWEEP`, `BLOCK_SPREAD`, `BLOCK_MIN_LOTS`, R7 place guard skips (R9 IntentBook owns re-entry), C3 in-between rejects, ONE-STORY drops, outside-tier skips, and accepted placements.
+  - Lifecycle: Resubmit checked at start of bar; optimized to submit at the first in-session bar (00:00 UTC Asia open); bounded by menu confirmation window (`window_end_ts`); cap = once per session open; R9 intent handoff settles `_menu_pending`.
+- **Governance:** `LOGIC_CHANGED: NO`, `04_SRC` untouched, `locked_constants.py` unchanged.
+- **NEXT ACTION (single):** **Architect accepts F7 design lock -> issue F7 implement prompt.**
+
 ## 2026-11-29 - BRANCH D OFF FORMAL NOTE + FULL-BOOK SCORECARD FREEZE (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
 - **Deliverables:** `06_RESEARCH/BRANCH_D_OFF_FORMAL_NOTE.md` and `06_RESEARCH/FULL_BOOK_ENGINEERING_SCORECARD.md`. Docs only; no `04_SRC`, no constant, no threshold, no run.

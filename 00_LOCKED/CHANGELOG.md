@@ -1,10 +1,62 @@
 # CHANGELOG
 
 
-**Last Updated:** 2026-11-29
+**Last Updated:** 2026-11-30
 **Rules:** Every change to the project is recorded here. Format: date, session title, what was added/changed/fixed.
 
 ---
+
+### 2026-11-30 - RELEASED: F7 + E1A ON MAIN (`PUSH_STATUS: PASS`)
+
+- **What:** `origin/main` now matches Architect-accepted work. `312af3f` F7 (backtest candidate-outcome seam, session-only soft resubmit, hard-block eviction, `menu_dropped_hard_block`); `7a78690` E1A (Trigger E earlier-break guard anchored at `knowable_at = peak2 + N(confirm_tf)`, `LOCKED_DECISIONS` §24c / A12, E2 design note as design-only).
+- **Files:** F7 and E1 code + tests, `06_RESEARCH/F7_RESUBMIT_*.md`, `E1_NECKLINE_KNOWABILITY_DESIGN.md`, `E1_IMPLEMENTATION_NOTE.md`, `E2_EPISODE_CHRONOLOGY_DESIGN.md`, harness scripts (`measure_f7_a_rescues.py`, `e1_implement_probe.py`, `e2_episode_chronology_probe.py`, `branch_e_closeout_6m.py`), `LOCKED_DECISIONS`, and this governance set.
+- **Push:** branch `main`, remote `https://github.com/mani659/SMC.git`, fast-forward `9d79a9d..7a78690`; no force-push.
+- **Gates:** `locked_constants.py` diff empty; suite **1577 passed, 7 skipped**; results/ and data directories gitignored, left unstaged.
+- **NEXT:** Sub-bot operating model doc + A-only isolation baseline (first tag A; E chapter open at E2-1). No sub-bot code in this task.
+
+### 2026-11-30 - E2 DESIGN LOCK: TRIGGER E EPISODE CHRONOLOGY (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/E2_EPISODE_CHRONOLOGY_DESIGN.md` - when may an E double top/bottom attach to a POI episode without lookahead and without loosening EQH/RSI/C3. New read-only probe `06_RESEARCH/scripts/e2_episode_chronology_probe.py` (`results/e2_design/`, gitignored) places every clock on the product's own terms.
+- **Correction measured:** `ProductMenuEngine._route_for` passes `from_bar` = first H1 close at/after the **sweep** close, so the E completion (bar 1,478) precedes its episode's first evaluation bar by **192 / 192 / 238** H1 bars (not the arm bars' +20/+32/+200); E's 15-bar window ended at 1,493. At the anchor the close is 27.2 / 27.2 / 40.9 **above** the neckline; the first in-window re-break is H1 bar **1,802 (2025-08-19 17:00, close 3317.315)**.
+- **Verdict:** every attach option is either inert (drop `peak2 >= from_bar`), a §24 stretch (carry-forward / arm-bar re-dating) or a claim change (product-OFF). **Recommended E2-1: episode-anchored attachment, no amendment** - E stays `DARK_IN_WINDOW`, qualified as episode chronology.
+- **Files:** this note + the governance entries. No `04_SRC`, no test, no constant, no tier table, no scorecard change.
+
+### 2026-11-30 - E1 IMPLEMENT: TRIGGER E KNOWABILITY-ANCHORED BREAK SEARCH (`S1: FAIL`, `CODE_CHANGED: YES`)
+
+- **What:** Trigger E's earlier-break guard now scans only bars during which the second peak was **observable**: `knowable_at = peak2 + N(confirm_tf)` replaces `peak2 + 1`, E cannot fire before `knowable_at`, and the signal stamps `knowable_at` (audit instrumentation). Frozen 15-bar expiry and its anchor, EQH 4.5 pips, RSI(14)/Wilder, the `0.5×ATR` zone band, the neckline formula, DAY admission and C3 are unchanged (`LOCKED_DECISIONS` §24c / register A12).
+- **Files:** `04_SRC/smc/triggers/trigger_e_rsi_divergence.py` (one function + data field); `04_SRC/tests/test_trigger_e_rsi_divergence.py` (4 → 10 tests); `06_RESEARCH/scripts/branch_e_closeout_6m.py` (read-only: `knowable_at` column, and the superset's staged S7 replica now mirrors the same anchor); `06_RESEARCH/scripts/e1_implement_probe.py` (new, completion-vs-arm timeline).
+- **Suite:** 1577 passed, 7 skipped.
+- **Measurement (same frozen 6m, exec 2025-06-01 → 2025-11-30):** 14,161 E evaluations → **0 completions / 0 C3 / 0 routes / 0 placed / 0 fills**. Superset first-break stage **0 → 3** and the real trigger fires 3 signals — E1A removes the measured break-clock contradiction.
+- **S1 FAIL (FAIL-LOUD):** all 3 completions (bar 1,478, 2025-07-30 15:00 UTC) precede their POI arm bars (1,498 / 1,510 / 1,678) and E's window closes at 1,493, so no product episode can own them — residual = **episode chronology**, outside E1A's scope. Scorecard E row unchanged (`DARK_IN_WINDOW`).
+- **NEXT:** Architect ruling on E1 (E1-KEEP / E2 design / E1C product-OFF / E-REVERT).
+
+### 2026-11-29 - F7 IMPLEMENTATION COMPLETE (STAGE 1 POST-SCORECARD; PASS)
+
+- **What:** Implemented candidate outcome notification and session resubmission parity for `BacktestRunner` and `PipelineAdapter`.
+- **Rulings Enforced:**
+  - Q1 Session-Boundary Wakeup: `PipelineAdapter._resubmit_menu_pending` checks `is_allowed_session(now, allowed_sessions)` and skips runner submission during off-hours (20:00–24:00 UTC), waking up at 00:00 UTC (Asia open).
+  - Q2 Soft vs Hard Blocks: Session only is soft (`BLOCK_SESSION` / `"session"`). All other blocks (news, breaker, spread, same_level, sweep, min_lots) evict the candidate immediately, release the story claim, and increment `menu_dropped_hard_block`.
+  - Q3 Branch A 6m Measurement: Replayed 6 known session blocks from `branch_a_closeout_6m` (`routes.csv`) against historical M1/M5 parquet data: **6 / 6 (100.0%) rescued and placed at 00:00 UTC**, producing **3 immediate fills** and 3 active limits (`06_RESEARCH/results/f7_a_rescues_measurement.json`).
+- **Files Modified:**
+  - `04_SRC/smc/backtest/runner.py`: declared `supports_candidate_outcomes = True`, implemented `_notify_candidate_outcome`, wired at risk block, R7 deferred intent handoff, and limit placement.
+  - `04_SRC/smc/backtest/pipeline_adapter.py`: updated `_settle_menu_candidate` for hard block eviction vs session soft block; updated `_resubmit_menu_pending` for session-boundary wakeup; added `menu_dropped_hard_block` tracking.
+  - `04_SRC/tests/test_f7_resubmit_backtest.py`: 7 new unit tests.
+  - `04_SRC/tests/test_f5_f7_menu_lifecycle.py`: updated test mocks from `"news"`/`"breaker"` to `"session"` to reflect normative hard block rules.
+- **Suite Verification:** Full suite 1571 passed, 7 skipped in 4.52s. `04_SRC/smc/config/locked_constants.py` 100% untouched.
+- **Deliverables:** `06_RESEARCH/F7_RESUBMIT_IMPLEMENTATION_NOTE.md`, `06_RESEARCH/results/f7_a_rescues_measurement.json`.
+- **NEXT:** Architect accept F7 implementation -> Stage 2 (E1 design) or mixed-book remeasurement.
+
+### 2026-11-29 - F7 RESUBMIT DESIGN LOCKED (STAGE 1 POST-SCORECARD; NO PRODUCTION CODE, `LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
+
+- **What:** `06_RESEARCH/F7_RESUBMIT_DESIGN.md` (Stage 1 of the post-scorecard program: design lock for backtest/forward execution parity on menu candidate resubmission).
+- **Core Problem:** `BacktestRunner` evaluates entries once and discards session-blocked candidates (`BLOCK_SESSION` at 20:00–24:00 UTC), while `PaperRunner:245` already implements F7 candidate retry (`supports_candidate_outcomes = True`). Explains the 6 session blocks measured in Branch A 6m scan (and 2 in 3m liveness) where valid SMC setups were dropped due to single-submission backtest composition.
+- **S2 Framing:** A session block is an operational trading-hours overlay, not evidence of setup invalidity. F7 parity provides functional completeness across all tags, not edge or parameter tuning.
+- **Normative Rules & Scope:**
+  - Soft Include: `BLOCK_SESSION` ("session") only.
+  - Hard Exclude: `BLOCK_NEWS`, `BLOCK_CIRCUIT_BREAKER`, `BLOCK_SAME_LEVEL`, `BLOCK_SWEEP`, `BLOCK_SPREAD`, `BLOCK_MIN_LOTS`, R7 place guard skips (R9 IntentBook owns re-entry), C3 in-between rejects, ONE-STORY drops, outside-tier skips, and accepted placements.
+  - Lifecycle: Resubmit checked at start of bar; optimized to submit at the first in-session bar (00:00 UTC Asia open); bounded by menu confirmation window (`window_end_ts`); cap = once per session open; R9 intent handoff settles `_menu_pending`.
+- **Governance:** `LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`. `04_SRC` untouched, `locked_constants.py` unchanged.
+- **NEXT:** Architect accept F7 design lock -> issue F7 implement prompt.
 
 ### 2026-11-29 - BRANCH D OFF FORMAL NOTE + FULL-BOOK ENGINEERING SCORECARD FREEZE (`LOGIC_CHANGED: NO`, `CODE_CHANGED: NO`)
 
