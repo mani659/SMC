@@ -233,6 +233,11 @@ class RunnerResult:
 class BacktestRunner(BarHandler):
     """Owns the per-bar order of operations over the M1/M2 primitives."""
 
+    #: F7 runner capability advertisement: this runner reports outcomes
+    #: (_notify_candidate_outcome), so a confirmed menu winner can be
+    #: held across session boundaries and placed when session opens.
+    supports_candidate_outcomes = True
+
     def __init__(
         self,
         *,
@@ -531,6 +536,9 @@ class BacktestRunner(BarHandler):
                                  route_id=candidate.route_id,
                                  book_id=_candidate_book_id(candidate))
                 )
+                self._notify_candidate_outcome(
+                    candidate, accepted=False, reason=decision.blocked_by or "unknown"
+                )
                 continue
             # R7 fill-regime place guard: a risk-accepted candidate whose
             # MARKET reference (this bar's close) has left the POI zone
@@ -558,6 +566,9 @@ class BacktestRunner(BarHandler):
                     candidate, decision.lots, bar_index,
                     rest_bars_for(candidate.detection_tf, candidate.is_m8,
                                   execution_tf=self.config.timeframe))
+                self._notify_candidate_outcome(
+                    candidate, accepted=True, reason="deferred_intent"
+                )
                 continue
             order = self._place_accepted(
                 candidate, decision.lots, bar_index, now,
@@ -617,6 +628,7 @@ class BacktestRunner(BarHandler):
         if fvg_context is not None:
             self._fvg_by_order[order.ticket] = fvg_context
         self._notify_candidate_accepted(candidate)
+        self._notify_candidate_outcome(candidate, accepted=True, reason="placed")
         return order
 
     # ------------------------------------------------------------------ #
@@ -733,6 +745,16 @@ class BacktestRunner(BarHandler):
         callback = getattr(self._pipeline_adapter, "on_candidate_accepted", None)
         if callback is not None:
             callback(candidate)
+
+    def _notify_candidate_outcome(self, candidate: CandidateEntry, *, accepted: bool, reason=None) -> None:
+        """F7 runner->adapter seam: did this candidate get accepted this bar?
+
+        Adapters without the seam (protocol stubs) simply keep their own
+        semantics — the call is optional by contract.
+        """
+        notify = getattr(self._pipeline_adapter, "notify_candidate_outcome", None)
+        if callable(notify):
+            notify(candidate, accepted=accepted, reason=reason)
 
     def result(self) -> RunnerResult:
         """Snapshot the run's reporting artifacts (M5 seam — pure read).

@@ -71,12 +71,14 @@ from smc.backtest.series_state import SeriesState
 from smc.config.timeframe import Timeframe
 from smc.core.candle import Candle
 from smc.core.enums import POIState
+from smc.execution.session_filter import is_allowed_session
 from smc.orchestration.engine import PipelineEngine, SeekPosture
 from smc.orchestration.parallel_books import (
     cross_book_plan_key,
     same_cross_book_plan,
 )
 from smc.risk.fill_regime_policy import market_reentered_zone
+from smc.risk.risk_engine import BLOCK_SESSION
 from smc.risk.story_guard import same_story, story_key
 from smc.triggers.trigger_expiry import poi_give_up_bars, signal_expired
 
@@ -200,6 +202,7 @@ class PipelineAdapter:
             "menu_resubmitted": 0,
             "menu_expired_unplaced": 0,
             "menu_dropped_poi_retired": 0,
+            "menu_dropped_hard_block": 0,
             # M-3: POIs skipped because no book carries their tier.
             "poi_outside_books": 0,
         }
@@ -617,8 +620,22 @@ class PipelineAdapter:
             self._menu_pending.pop(key, None)
             self._menu_stats["menu_accepted"] += 1
             return
-        # Not accepted: keep it pending for the next bar's resubmission.
-        self._menu_stats["menu_retry_blocked"] += 1
+        # Soft block: session ONLY (Architect Q2 ruling)
+        if reason == "session" or reason == BLOCK_SESSION:
+            self._menu_stats["menu_retry_blocked"] += 1
+            return
+        # Hard block reasons (not "session"): evict pending, release claim
+        pending = self._menu_pending.pop(key, None)
+        self._menu_stats["menu_dropped_hard_block"] = (
+            self._menu_stats.get("menu_dropped_hard_block", 0) + 1
+        )
+        self.release_story(key)
+        poi_id = pending.get("poi_id") if pending else None
+        if poi_id and poi_id != key:
+            self.release_story(poi_id)
+        if poi_id and not self._pending_keys_for_poi(poi_id):
+            self._menu_claimed_pois.discard(poi_id)
+            self._routed.discard(poi_id)
 
     def notify_candidate_outcome(self, candidate, *, accepted: bool, reason=None) -> None:
         """Runner seam (F7): did the runner accept this candidate this bar?
@@ -636,6 +653,8 @@ class PipelineAdapter:
         """F7: one resubmission attempt per bar, bounded by the window."""
         if not self._menu_pending or self._runner is None:
             return
+        runner_cfg = getattr(self._runner, "config", None)
+        allowed_sessions = getattr(runner_cfg, "allowed_sessions", None)
         for route_key, pending in list(self._menu_pending.items()):
             deadline = pending.get("deadline")
             poi_id = pending.get("poi_id") or route_key
@@ -645,11 +664,16 @@ class PipelineAdapter:
                 # ONE STORY: window closed unplaced — frees the claim AND the
                 # book layer's durable plan memory for this route key.
                 self.release_story(route_key)
+                if poi_id and poi_id != route_key:
+                    self.release_story(poi_id)
                 # Release the claim: the menu window is closed, so the normal
                 # scan may own this POI again if it is still live.
                 if not self._pending_keys_for_poi(poi_id):
                     self._menu_claimed_pois.discard(poi_id)
                     self._routed.discard(poi_id)
+                continue
+            # Session-boundary wakeup (Q1): skip submission when outside allowed session
+            if allowed_sessions is not None and not is_allowed_session(now, allowed_sessions):
                 continue
             self._runner.submit_entry(pending["candidate"])
             if pending["attempted"]:

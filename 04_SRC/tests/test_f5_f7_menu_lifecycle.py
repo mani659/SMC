@@ -405,7 +405,7 @@ def test_blocked_winner_is_resubmitted_until_accepted():
     adapter._resubmit_menu_pending(H4_CLOSE)
     assert len(runner.submitted) == 1
 
-    adapter.notify_candidate_outcome(candidate, accepted=False, reason="news")
+    adapter.notify_candidate_outcome(candidate, accepted=False, reason="session")
     counters = adapter.menu_counters()
     assert counters["menu_retry_blocked"] == 1
     assert counters["menu_accepted"] == 0
@@ -441,7 +441,7 @@ def test_runner_cycle_submits_a_confirmation_at_most_once_per_bar():
             self.cycles += 1
             for cand in self.submitted[before:]:  # the risk gate blocks it
                 self.adapter.notify_candidate_outcome(
-                    cand, accepted=False, reason="news"
+                    cand, accepted=False, reason="session"
                 )
 
     menu = _menu()
@@ -480,7 +480,7 @@ def test_expired_window_releases_the_claim_and_counts_it():
     candidate = _candidate(window_end_ts=deadline)
     adapter.queue_menu_candidate(candidate)
     adapter._resubmit_menu_pending(H4_CLOSE)
-    adapter.notify_candidate_outcome(candidate, accepted=False, reason="breaker")
+    adapter.notify_candidate_outcome(candidate, accepted=False, reason="session")
     assert "poi-1" in adapter._menu_claimed_pois
 
     adapter._resubmit_menu_pending(deadline + timedelta(minutes=1))
@@ -558,7 +558,7 @@ def test_dead_poi_pending_is_dropped_by_prune():
     adapter.attach(runner)
     candidate = _candidate(window_end_ts=H4_CLOSE + timedelta(hours=20))
     adapter.queue_menu_candidate(candidate)
-    adapter.notify_candidate_outcome(candidate, accepted=False, reason="news")
+    adapter.notify_candidate_outcome(candidate, accepted=False, reason="session")
     assert adapter.menu_counters()["menu_pending"] == 1
 
     engine.prune_terminal = lambda retain=None: ["poi-1"]
