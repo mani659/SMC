@@ -1,5 +1,11 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-11-30 SUB-BOT OPERATING MODEL (DOCTRINE) + A ISOLATION BASELINE (POST-F7) - `CODE_CHANGED: NO`
+- **[x] SUB-BOT DOCTRINE (2026-11-30, COMPLETE - `SUBBOT_MODEL_STATUS: PASS`, proposed):** `06_RESEARCH/SUB_BOT_OPERATING_MODEL.md`. Goals G1-G4; definitions (tag-owned book / mixed menu / sub-bot process); shared vs per-tag responsibilities; three modes M-RESEARCH / M-PORTFOLIO (not authorised) / M-LEGACY (frozen control); one-shot + ONE-STORY rules under isolation with isolation declared non-neutral; per-tag `done` criteria D1-D6; scorecard labels bound to book scope; rollout **A -> C -> B -> F control -> E (E2-1 pending)**, D excluded; non-goals; five open questions for the Architect.
+- **[x] A ISOLATION BASELINE (2026-11-30, COMPLETE - `A_ISOLATION_STATUS: PASS`):** `06_RESEARCH/A_ISOLATION_BASELINE_REPORT.md`; artifacts `results/a_isolation_baseline/` (gitignored); harness `branch_a_closeout_6m.py` reused unchanged. Frozen 6m, F7 on, **dual run bit-identical**. Funnel: 286 armed -> 120 completions -> 73 C3 -> 47 routes -> 18 ONE-STORY -> 29 claims -> 24 accepted + 5 expired -> 24 placed -> 23 fills.
+- **F7 effect:** session blocks 6 -> 0; **3 of 6 rescued and filled**, 3 expired at the menu window bound; `menu_resubmitted = 0` (held winners are submitted at session open, not retried). Erratum recorded against the F7 note's 6/6 replay (Q1). One-bar deferral also moved `poi-001020` (placed -> expired) and `poi-002374` (filled -> expired): net placed 23 -> 24, fills 21 -> 23 (Q2).
+- **NEXT = A policy matrix v0** (session list / F7 hold scope / risk split / admission set) | C isolation baseline | E Hybrid design. Pending separately: E2-1 ruling, F7 rescue-rate erratum.
+
 ## 2026-11-30 RELEASED TO MAIN: F7 + E1A (`PUSH_STATUS: PASS`)
 - **[x] GIT COMMIT + PUSH (2026-11-30, COMPLETE):** two commits on `origin/main` - `312af3f` F7 backtest candidate outcomes + session soft resubmit, `7a78690` E1A knowability-anchored Trigger E break search. Fast-forward `9d79a9d..7a78690`, no force-push; `origin/main` == local `main`.
 - **Gate results:** `locked_constants.py` diff empty; suite **1577 passed, 7 skipped**; secret/local-path scan clean; `06_RESEARCH/results/**` + `07_DATA/**` gitignored and left unstaged; no unrelated WIP staged.

@@ -6,6 +6,14 @@
 
 ---
 
+### 2026-11-30 - SUB-BOT OPERATING MODEL (DOCTRINE) + A ISOLATION BASELINE (POST-F7)
+
+- **What:** `06_RESEARCH/SUB_BOT_OPERATING_MODEL.md` - doctrine for judging each tag in its own book rather than through one mixed one-shot funnel: G1-G4 goals, tag-owned vs mixed vs sub-bot definitions, shared/per-tag responsibilities, M-RESEARCH / M-PORTFOLIO / M-LEGACY modes, isolation one-shot rules, per-tag exit criteria D1-D6, scorecard labels bound to book scope, rollout A -> C -> B -> F control -> E (E2-1 pending), non-goals, five open questions.
+- **What (measurement):** `06_RESEARCH/A_ISOLATION_BASELINE_REPORT.md` - A-owned book, F7 on, frozen 6m window, dual run bit-identical (equal artefact SHA-256). Funnel 286 armed / 120 completions / 73 C3 / 47 routes / 18 ONE-STORY / 29 claims / 24 accepted / 5 expired / 24 placed / 23 fills; session blocks 6 -> 0.
+- **Finding:** product-path F7 rescue on the six pre-F7 session blocks is **3 of 6** (all filled); the other three expired because their one-shot window closed inside the 20:00-24:00 UTC gap. The F7 note's `6/6` is a replay that ignores the window bound - recorded as an erratum question, not patched. The one-bar deferral also cost `poi-001020` (placed -> expired) and `poi-002374` (filled -> expired).
+- **Files:** the two research notes plus this governance set. No `04_SRC` change, no test change, no constant, tier, C3, session or risk edit; `locked_constants.py` untouched. Artifacts gitignored under `results/a_isolation_baseline/`.
+- **NEXT:** A policy matrix v0 (or C isolation / E Hybrid design); E2-1 ruling still open.
+
 ### 2026-11-30 - RELEASED: F7 + E1A ON MAIN (`PUSH_STATUS: PASS`)
 
 - **What:** `origin/main` now matches Architect-accepted work. `312af3f` F7 (backtest candidate-outcome seam, session-only soft resubmit, hard-block eviction, `menu_dropped_hard_block`); `7a78690` E1A (Trigger E earlier-break guard anchored at `knowable_at = peak2 + N(confirm_tf)`, `LOCKED_DECISIONS` §24c / A12, E2 design note as design-only).
