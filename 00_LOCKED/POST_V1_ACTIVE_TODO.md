@@ -1,5 +1,12 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-01 ISOLATION SYNTHESIS A/B/C (DOCS ONLY) - `CODE_CHANGED: NO`
+- **[x] ISOLATION SYNTHESIS (2026-12-01, COMPLETE - `SYNTHESIS_STATUS: PASS`):** `06_RESEARCH/ISOLATION_SYNTHESIS_A_B_C.md`. Synthesis only - no run, no `04_SRC`, no constants. A/B/C baselines on one frozen 6m with F7 live: A 47/24/23, B 3/1/1, C 1/1/1, all funnels closed, dual run identical.
+- **First zero by tag:** A pre-plan (393/458) · B C3 in-between (13/16) · C pre-plan (39/41 DAY). Different stages => no single rule fix; global gate edits are banned.
+- **F7:** only A stressed the session path (6 -> 0; product-path rescue 3 of 6, 3 window-expired); B/C inert (bit-identical to pre-F7). Erratum stays A-only; the one-bar deferral is untested for B/C.
+- **Caveat:** episode populations differ (A 458 vs B/C 652) with no documented cause and no per-tier ledger for A -> no cross-tag episode-rate claims until measured (D8).
+- **NEXT = A-P2 design lock** | E Hybrid design (after E2-1) | F control isolation (needs authorisation). Open: erratum (D3), B4 (D4), E2-1 (D5), F control (D6), risk split (D7), episode ledger (D8).
+
 ## 2026-12-01 B ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
 - **[x] B ISOLATION BASELINE (2026-12-01, COMPLETE - `B_ISOLATION_STATUS: PASS`):** `06_RESEARCH/B_ISOLATION_BASELINE_REPORT.md`; artifacts `results/b_isolation_baseline/` (gitignored); harness `branch_b_closeout_6m.py` reused unchanged on frozen 6m with F7 live. **Dual run bit-identical** (equal artefact SHA-256).
 - **Book filter:** DAY `(B,)`, H4/H1/M15 empty, no tier injection, no B definition change; F7 on. Funnel: 286 armed -> 41 DAY episodes -> 16 completions -> 3 C3 pass / 13 reject -> 3 routes -> 2 ONE-STORY -> 1 claim -> 1 accepted / 0 expired -> 1 placed -> 1 fill.

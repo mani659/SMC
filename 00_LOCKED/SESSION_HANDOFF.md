@@ -1,5 +1,17 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-01 - ISOLATION SYNTHESIS A/B/C (DOCS ONLY) - `CODE_CHANGED: NO`
+
+- **Authority:** Lead Architect, *ISOLATION SYNTHESIS MEMO - DOCS ONLY*. No `04_SRC` edit, no `locked_constants` change, no new run: synthesises the three baselines already on `main` (A, C `298cc44`, B `8bdb981`).
+- **Deliverable:** `06_RESEARCH/ISOLATION_SYNTHESIS_A_B_C.md` (`SYNTHESIS_STATUS: PASS`), 9 sections: purpose/scopes, comparison table, first-zero by tag, F7 cross-tag, what NOT to do, authorised experiments by tag, portfolio implications, open decisions, recommended sequence.
+- **Headline:** isolation science is **complete for A/B/C** on one frozen 6m window with F7 live - A **47 routes / 24 places / 23 fills**, B **3 / 1 / 1**, C **1 / 1 / 1**, every funnel arithmetically closed and dual-run bit-identical. Isolation = **upper bound, not live share**.
+- **First zero differs per tag (the key asymmetry):** A **pre-plan** (393 of its 458 episodes, 85.8 %), B **C3 in-between** (13 of 16 completions, 81.3 %), C **pre-plan** (39 of 41 DAY windows, 95.1 %). Consequence: no single rule change fixes them, and any global gate edit would help one tag while distorting the others.
+- **F7 cross-tag:** only **A** stressed the session path (6 blocks -> 0; product-path rescue **3 of 6**, 3 expired at the window bound). B and C confirm in-session, so F7 is **inert** there (0 blocks, 0 resubmits, 0 expiries; funnels bit-identical to pre-F7). The 3/6-vs-6/6 erratum therefore stays **adjudicable on A alone** and must not be pooled with B/C; the one-bar deferral is likewise **untested** outside A.
+- **Comparability caveat disclosed:** the episode populations differ - A opened **458** episodes, B/C **652** (all three: 286 armed POIs), and A's harness exports no per-tier episode ledger. Therefore **no cross-tag episode-expiry-rate comparison** is valid until that is measured; the memo compares armed-normalised completion rates and within-tag C3 survival instead.
+- **Bans restated:** no global C3 widening, no global expiry stretch, no mixed-book-as-truth, no summing isolated books into a portfolio, no cross-tag ranking, no B4/B5 resolution by inference.
+- **Recommended sequence (design picks, not more runs):** A-P2 design lock -> B4 wording ruling -> E2-1/E Hybrid -> F control isolation run (needs authorisation) -> M-PORTFOLIO design lock. Cheap evidence alongside: A-P1 harness forensics and the episode-ledger export (D8). No further undirected tag runs.
+- **NEXT ACTION (single):** **A-P2 design lock** - or **E Hybrid design** (after E2-1), or **F control isolation** once authorised.
+
 ## 2026-12-01 - B ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, *B ISOLATION BASELINE - POST-F7 TAG-OWNED MEASUREMENT*. Doctrine rollout step 3. Harness `06_RESEARCH/scripts/branch_b_closeout_6m.py` reused **verbatim**; no `04_SRC` edit, no `locked_constants` change, no threshold/tier/fib/C3/expiry/session/risk edit, **no B definition change**.

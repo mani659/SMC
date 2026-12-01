@@ -6,6 +6,19 @@
 
 ---
 
+### 2026-12-01 - ISOLATION SYNTHESIS A/B/C (DOCS ONLY)
+
+- **What:** `06_RESEARCH/ISOLATION_SYNTHESIS_A_B_C.md` - the cross-tag synthesis of the three completed isolation baselines, so the programme stops re-deriving per-tag numbers and starts deciding. No new run: it reads A, C and B on one frozen 6m window with F7 live.
+- **Result:** isolation science complete for A/B/C - A **47 routes / 24 places / 23 fills**, B **3 / 1 / 1**, C **1 / 1 / 1**; every funnel arithmetically closed, all three dual-run bit-identical. Isolation is an **upper bound, not a live share**.
+- **First zero differs per tag:** A **pre-plan** (393 of 458 episodes, 85.8 %), B **C3 in-between** (13 of 16 completions, 81.3 %), C **pre-plan** (39 of 41 DAY windows, 95.1 %). The asymmetry is the memo's argument against any global C3/expiry/ONE-STORY edit.
+- **F7:** only A exercised the session soft-hold path (6 blocks -> 0, product-path rescue **3 of 6**, 3 expired at the window bound); B and C confirm in-session so F7 is inert and their funnels are bit-identical to pre-F7. The 3/6-vs-6/6 erratum stays **A-only**; the one-bar deferral is **untested** outside A.
+- **Disclosed caveat:** episode populations are not the same (A 458 vs B/C 652 over the same 286 armed POIs), A exports no per-tier episode ledger, and the cause is undocumented - so **no cross-tag episode-rate comparison** is quoted; the memo uses armed-normalised completion rates and within-tag C3 survival instead.
+- **Recommended sequence:** A-P2 design lock -> B4 wording ruling -> E2-1/E Hybrid -> F control isolation run -> M-PORTFOLIO design lock; cheap evidence alongside via A-P1 and the episode-ledger export. No further undirected tag runs, no summing the books into a portfolio.
+- **Files:** the synthesis note plus this governance set. No `04_SRC` change, no test change, no constant/tier/C3/session/risk edit, no run; `locked_constants.py` untouched.
+- **NEXT:** A-P2 design lock (or E Hybrid design once E2-1 is ruled, or F control isolation once authorised).
+
+---
+
 ### 2026-12-01 - B ISOLATION BASELINE (POST-F7, TAG-OWNED)
 
 - **What:** `06_RESEARCH/B_ISOLATION_BASELINE_REPORT.md` - the B sub-bot's own funnel in a book only B can win (doctrine rollout step 3). Scope is tag **B only**; isolation is declared non-neutral (an upper bound on B's mixed contribution, never a share of it).
