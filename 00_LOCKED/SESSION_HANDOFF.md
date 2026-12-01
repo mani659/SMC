@@ -1,5 +1,17 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-01 - C ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
+
+- **Authority:** Lead Architect, *C ISOLATION BASELINE - POST-F7 TAG-OWNED MEASUREMENT*. Doctrine rollout step 2. Harness `06_RESEARCH/scripts/branch_c_closeout_6m.py` reused **verbatim**; no `04_SRC` edit, no `locked_constants` change, no threshold/tier/C3/expiry/session/risk edit.
+- **Deliverable:** `06_RESEARCH/C_ISOLATION_BASELINE_REPORT.md` (`C_ISOLATION_STATUS: PASS`); artifacts `06_RESEARCH/results/c_isolation_baseline/{run1,run2}/` (gitignored). Scope is tag **C only** in a **tag-owned book** - never a mixed share.
+- **Book filter (asserted at import):** frozen tiers narrowed to the triggers each tier already admits that are C - **DAY `(C,)`**, H4/H1/M15 empty (`_TIER_ADF` excludes C). **No tier injection** (that is design option C2). Detection/confirmation TFs, `MENU_EXPIRY_BARS = 20` and C3 frozen. F7 live on `main` (`024ce1c`, `BacktestRunner.supports_candidate_outcomes = True`).
+- **Run:** frozen 6m, 35,725 M5 bars / 249 batches / 0 errors, loop start 2025-06-01 22:00 UTC. **Dual run bit-identical** (normalised `summary.json` equal; all six artefact SHA-256 equal; 30.1 / 30.1 min, concurrent). Hints 16,929 + 949 checks, 0 mismatches.
+- **Funnel:** armed **286** -> DAY episodes **41** (of 652 total) -> completions **2** (one diagonal, 2025-11-25 09:00 UTC) -> C3 **1 pass / 1 reject** -> routes **1** -> ONE-STORY **0** -> claims **1** -> accepted **1** / expired **0** -> placed **1** -> fills **1**. Arithmetic closes on every seam.
+- **F7 is inert on this book (measured):** the only route confirms in-session (London 09:00), so session blocks **0**, `menu_resubmitted = 0`, `menu_expired_unplaced = 0`. The one visible change vs the pre-F7 close-out is instrumentation: `menu_accepted` now reports **1** (the counter path did not exist before), not a behaviour change. C therefore adds **no evidence** to the A 3/6-vs-6/6 erratum.
+- **First zero (D3, measured):** **39 of 41 DAY episodes (95.1 %) produce no C completion** (29 expired, 10 open at window end) - pre-plan trigger scarcity, not a downstream gate. Everything after C3 is clean (1 route -> 1 place -> 1 fill); the C3 reject is 2.77 ATR outside the body, not marginal.
+- **Scorecard:** `FULL_BOOK_ENGINEERING_SCORECARD.md` (FROZEN) C row `ROUTED_WITH_FILLS (C-owned 6m); mixed starved` is **confirmed unchanged** - no edit made.
+- **NEXT ACTION (single):** **C policy matrix v0** - or **A-P2 design lock**, or **B isolation** (rollout step 3). Pending separately: E2-1 ruling, F7 rescue-rate erratum, and whether a mid-tier C measurement (C2) should be design-locked.
+
 ## 2026-12-01 - A POLICY MATRIX v0 (RESEARCH TABLE ONLY) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, *A POLICY MATRIX v0 - RESEARCH TABLE ONLY*. Docs only: no `04_SRC` edit, no `locked_constants` change, no harness change, no run.

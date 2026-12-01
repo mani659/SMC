@@ -6,6 +6,18 @@
 
 ---
 
+### 2026-12-01 - C ISOLATION BASELINE (POST-F7, TAG-OWNED)
+
+- **What:** `06_RESEARCH/C_ISOLATION_BASELINE_REPORT.md` - the C sub-bot's own funnel in a book only C can win, the doctrine's rollout step 2 and the test that the A template generalises to a near-empty book. Scope is tag **C only**; isolation is declared non-neutral (an upper bound on C's mixed contribution, never a share of it).
+- **Book:** frozen tiers narrowed to the triggers each already admits that are C - DAY `(C,)`, H4/H1/M15 empty (no tier injection, no tier-map change). F7 live (`BacktestRunner.supports_candidate_outcomes = True` on `main` @ `024ce1c`).
+- **Measurement:** frozen 6m, 35,725 M5 bars / 249 batches / 0 errors, **dual run bit-identical** (normalised summary equal; all six artefact SHA-256 equal). Funnel: 286 armed / 652 episodes (DAY 41) / 2 completions (one diagonal, 2025-11-25 09:00 UTC) / 1 C3 pass + 1 reject / 1 route / 0 ONE-STORY / 1 claim / 1 accepted / 0 expired / 1 placed / 1 fill.
+- **F7 finding:** inert on this book - the only route confirms in-session (London), so 0 session blocks, 0 resubmissions, 0 window-bound expiries. `menu_accepted = 1` vs 0 pre-F7 is a counter path that did not exist before, not a behaviour change; C adds no evidence to the A 3/6-vs-6/6 erratum.
+- **Finding:** the binding constraint is pre-plan - **39 of 41 DAY episodes (95.1 %) produce no C completion** (29 expired, 10 open; trigger scarcity on XAUUSD D1->H1), while everything after C3 is clean (1 route -> 1 place -> 1 fill). The single C3 reject is 2.77 ATR outside its zone body, not a boundary case.
+- **Files:** the new research note plus this governance set. Harness run verbatim; no `04_SRC` change, no test change, no constant/tier/C3/session/risk edit; `locked_constants.py` untouched; artifacts gitignored under `results/c_isolation_baseline/`. The FROZEN scorecard's C row is confirmed unchanged and was not edited.
+- **NEXT:** C policy matrix v0 (or A-P2 design lock / B isolation); E2-1 ruling, the F7 erratum and the mid-tier C2 design-lock question still open.
+
+---
+
 ### 2026-12-01 - A POLICY MATRIX v0 (RESEARCH TABLE ONLY)
 
 - **What:** `06_RESEARCH/A_POLICY_MATRIX_V0.md` - the A sub-bot policy surface, so isolation work is no longer ad-hoc. Scope is tag **A only** in a **tag-owned book** (isolation declared non-neutral: an upper bound on A's mixed contribution, never a share of it).

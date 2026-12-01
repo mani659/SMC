@@ -1,5 +1,12 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-01 C ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
+- **[x] C ISOLATION BASELINE (2026-12-01, COMPLETE - `C_ISOLATION_STATUS: PASS`):** `06_RESEARCH/C_ISOLATION_BASELINE_REPORT.md`; artifacts `results/c_isolation_baseline/` (gitignored); harness `branch_c_closeout_6m.py` reused unchanged on frozen 6m with F7 live. **Dual run bit-identical** (equal artefact SHA-256).
+- **Book filter:** DAY `(C,)`, H4/H1/M15 empty, no tier injection; F7 on. Funnel: 286 armed -> 41 DAY episodes -> 2 completions -> 1 C3 pass / 1 reject -> 1 route -> 0 ONE-STORY -> 1 claim -> 1 accepted / 0 expired -> 1 placed -> 1 fill.
+- **F7:** inert for C (route confirms in-session London 09:00): 0 session blocks, 0 resubmits, 0 window expiries; `menu_accepted = 1` vs 0 pre-F7 is instrumentation, not behaviour. Adds no evidence to the A 3/6 erratum.
+- **First zero:** 39 / 41 DAY episodes (95.1 %) produce no C completion (29 expired, 10 open at window end) - pre-plan scarcity. Scorecard C row confirmed unchanged (no edit to the FROZEN scorecard).
+- **NEXT = C policy matrix v0** | A-P2 design lock | **B isolation** (rollout step 3). Pending: E2-1 ruling, F7 rescue-rate erratum, mid-tier C (C2) design-lock question.
+
 ## 2026-12-01 A POLICY MATRIX v0 (RESEARCH TABLE ONLY) - `CODE_CHANGED: NO`
 - **[x] POLICY MATRIX v0 (2026-12-01, COMPLETE - `A_MATRIX_STATUS: PASS`):** `06_RESEARCH/A_POLICY_MATRIX_V0.md`. Scope = A only, tag-owned book. Baseline fingerprint A-P0 as the control for every future A experiment. 19 lever rows (4 YES research / 4 DESIGN-LOCK first / 11 NO frozen), FROZEN F-1..F-13, LAB-OPEN L-1..L-8, experiment IDs A-P0..A-P8, A-P2 = window-end-in-gap policy (design lock first, no values).
 - **Erratum:** F7 `6/6` vs product-path `3/6` = PENDING Architect (baseline Q1).
