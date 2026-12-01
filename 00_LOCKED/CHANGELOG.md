@@ -1,10 +1,19 @@
 # CHANGELOG
 
 
-**Last Updated:** 2026-11-30
+**Last Updated:** 2026-12-01
 **Rules:** Every change to the project is recorded here. Format: date, session title, what was added/changed/fixed.
 
 ---
+
+### 2026-12-01 - A POLICY MATRIX v0 (RESEARCH TABLE ONLY)
+
+- **What:** `06_RESEARCH/A_POLICY_MATRIX_V0.md` - the A sub-bot policy surface, so isolation work is no longer ad-hoc. Scope is tag **A only** in a **tag-owned book** (isolation declared non-neutral: an upper bound on A's mixed contribution, never a share of it).
+- **Content:** baseline fingerprint A-P0 (frozen 6m, 35,725 bars / 249 batches, dual run bit-identical, 47 routes / 24 places / 23 fills, session blocks 6 -> 0, product-path F7 rescue 3 of 6); 19-row lever table with the type vocabulary (YES research / NO frozen / DESIGN-LOCK first); FROZEN F-1..F-13; LAB-OPEN L-1..L-8; experiment IDs A-P0..A-P8; erratum note; non-goals; next-ready options.
+- **Key rulings embedded as schema:** `MENU_EXPIRY_BARS = 20` anchored at `sweep_index` and its `window_end_ts` bound are frozen; C3 close-inside-body is frozen (60.8 % of A's completions die there and that is A's measured shape, not a defect); F7 soft scope stays session-only; **A-P2 (window-end-in-gap) is a design-lock rule question, not a value search**.
+- **Erratum:** the F7 note's `6/6` is an instant replay that ignores the menu window bound; the product path is **3/6**. Status PENDING Architect.
+- **Files:** the matrix note plus this governance set. No `04_SRC` change, no test change, no run, `locked_constants.py` untouched.
+- **NEXT:** A-P2 design lock (or C isolation / E Hybrid design); E2-1 ruling and the F7 erratum still open.
 
 ### 2026-11-30 - SUB-BOT OPERATING MODEL (DOCTRINE) + A ISOLATION BASELINE (POST-F7)
 

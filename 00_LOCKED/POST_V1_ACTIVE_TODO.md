@@ -1,5 +1,10 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-01 A POLICY MATRIX v0 (RESEARCH TABLE ONLY) - `CODE_CHANGED: NO`
+- **[x] POLICY MATRIX v0 (2026-12-01, COMPLETE - `A_MATRIX_STATUS: PASS`):** `06_RESEARCH/A_POLICY_MATRIX_V0.md`. Scope = A only, tag-owned book. Baseline fingerprint A-P0 as the control for every future A experiment. 19 lever rows (4 YES research / 4 DESIGN-LOCK first / 11 NO frozen), FROZEN F-1..F-13, LAB-OPEN L-1..L-8, experiment IDs A-P0..A-P8, A-P2 = window-end-in-gap policy (design lock first, no values).
+- **Erratum:** F7 `6/6` vs product-path `3/6` = PENDING Architect (baseline Q1).
+- **NEXT = A-P2 design lock** (window-end-in-gap) | C isolation baseline | E Hybrid design (E2-1 pending). Cheap unblocked step: A-P1 harness forensics. A-P5/A-P7 stay blocked on design lock / M-PORTFOLIO; A-P3 blocked on design lock.
+
 ## 2026-11-30 SUB-BOT OPERATING MODEL (DOCTRINE) + A ISOLATION BASELINE (POST-F7) - `CODE_CHANGED: NO`
 - **[x] SUB-BOT DOCTRINE (2026-11-30, COMPLETE - `SUBBOT_MODEL_STATUS: PASS`, proposed):** `06_RESEARCH/SUB_BOT_OPERATING_MODEL.md`. Goals G1-G4; definitions (tag-owned book / mixed menu / sub-bot process); shared vs per-tag responsibilities; three modes M-RESEARCH / M-PORTFOLIO (not authorised) / M-LEGACY (frozen control); one-shot + ONE-STORY rules under isolation with isolation declared non-neutral; per-tag `done` criteria D1-D6; scorecard labels bound to book scope; rollout **A -> C -> B -> F control -> E (E2-1 pending)**, D excluded; non-goals; five open questions for the Architect.
 - **[x] A ISOLATION BASELINE (2026-11-30, COMPLETE - `A_ISOLATION_STATUS: PASS`):** `06_RESEARCH/A_ISOLATION_BASELINE_REPORT.md`; artifacts `results/a_isolation_baseline/` (gitignored); harness `branch_a_closeout_6m.py` reused unchanged. Frozen 6m, F7 on, **dual run bit-identical**. Funnel: 286 armed -> 120 completions -> 73 C3 -> 47 routes -> 18 ONE-STORY -> 29 claims -> 24 accepted + 5 expired -> 24 placed -> 23 fills.

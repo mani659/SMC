@@ -1,5 +1,14 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-01 - A POLICY MATRIX v0 (RESEARCH TABLE ONLY) - `CODE_CHANGED: NO`
+
+- **Authority:** Lead Architect, *A POLICY MATRIX v0 - RESEARCH TABLE ONLY*. Docs only: no `04_SRC` edit, no `locked_constants` change, no harness change, no run.
+- **Deliverable:** `06_RESEARCH/A_POLICY_MATRIX_V0.md` (`A_MATRIX_STATUS: PASS`). Scope is tag **A only**, **tag-owned book** (not a mixed share); baseline A-P0 restated as the mandatory control for every future A experiment (frozen 6m, 35,725 bars, 249 batches, dual run; 47 routes / 24 places / 23 fills; session blocks 6 -> 0; product-path F7 rescue **3 of 6**).
+- **Policy surface:** 19 lever rows -> **4 YES research / 4 DESIGN-LOCK first / 11 NO frozen**. Frozen kept explicit as **F-1..F-13** (session hours + 20:00-24:00 gap, risk gate order, SS28.1-28.6 thresholds, SS28.7 band + `LOT_MAX_SAFETY`, `MENU_EXPIRY_BARS = 20` anchored at `sweep_index`, SS24 windows + `poi_give_up_bars()` = 20, SS23 unfilled expiry, one-shot + F2 ordering, C3 close-inside-body, ONE-STORY 6-clause plan identity, F7 soft = session only, tier TF pairs + admitted states, EQH/RSI/zone-band/SS27 N). Lab-open kept as **L-1..L-8** measurement-only.
+- **Experiment names:** A-P0 baseline DONE; A-P1 route-level F7 seam forensics (harness only); **A-P2 window-end-in-gap policy = DESIGN-LOCK first, rule not values**; A-P3 same-bar submission (deferral); A-P4 session allow-list variants; A-P5 per-book risk split; A-P6 admission narrowing; A-P7 cross-book duplicate policy (needs M-PORTFOLIO); A-P8 spread/cost scenario.
+- **Erratum still open:** F7 note `6/6` is an instant replay without the window bound; the product-path figure is **3/6**. Status PENDING Architect (baseline Q1); every artefact quotes 3/6 with the product-path qualifier. No code was changed to reconcile them.
+- **NEXT ACTION (single):** **A-P2 design lock** (window-end-in-gap policy) - or **C isolation baseline** if coverage across tags is preferred, or **E Hybrid design** once E2-1 is ruled. A-P1 (harness forensics) is the only unblocked cheap step. Pending separately: E2-1 ruling, F7 rescue-rate erratum.
+
 ## 2026-11-30 - SUB-BOT OPERATING MODEL (DOCTRINE) + A ISOLATION BASELINE (POST-F7) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, two tasks in one round: *SUB-BOT OPERATING MODEL - DESIGN / DOCTRINE DOC ONLY* and *A ISOLATION BASELINE - POST-F7 TAG-OWNED MEASUREMENT*. No production strategy edit; `locked_constants.py` untouched; `04_SRC` unmodified; nothing implemented for multi-process sub-bots.
