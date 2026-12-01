@@ -1,5 +1,13 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-01 B ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
+- **[x] B ISOLATION BASELINE (2026-12-01, COMPLETE - `B_ISOLATION_STATUS: PASS`):** `06_RESEARCH/B_ISOLATION_BASELINE_REPORT.md`; artifacts `results/b_isolation_baseline/` (gitignored); harness `branch_b_closeout_6m.py` reused unchanged on frozen 6m with F7 live. **Dual run bit-identical** (equal artefact SHA-256).
+- **Book filter:** DAY `(B,)`, H4/H1/M15 empty, no tier injection, no B definition change; F7 on. Funnel: 286 armed -> 41 DAY episodes -> 16 completions -> 3 C3 pass / 13 reject -> 3 routes -> 2 ONE-STORY -> 1 claim -> 1 accepted / 0 expired -> 1 placed -> 1 fill.
+- **FIRST ZERO = C3 in-between:** 13 / 16 completions (81.3 %) close outside the POI body; pre-plan secondary (25 / 41 DAY windows never complete). Downstream of C3 is 4/4 clean.
+- **F7:** inert for B (all routes in-session NY 19:00): 0 session blocks, 0 resubmits, 0 window expiries; `menu_accepted = 1` vs 0 pre-F7 is instrumentation. Funnel otherwise bit-identical to the pre-F7 close-out. No evidence added to the A 3/6 erratum.
+- **B4:** NOT resolved (`B4_CLAIMED_RESOLVED: NO`) - wording review may still be PENDING Architect; this run only reproduces the recorded upper bound. Scorecard B row confirmed unchanged (no edit to the FROZEN scorecard).
+- **NEXT = B policy matrix v0** | A-P2 design lock | E Hybrid design. Pending: E2-1 ruling, F7 rescue-rate erratum, B4 wording ruling, mid-tier C2 question.
+
 ## 2026-12-01 C ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
 - **[x] C ISOLATION BASELINE (2026-12-01, COMPLETE - `C_ISOLATION_STATUS: PASS`):** `06_RESEARCH/C_ISOLATION_BASELINE_REPORT.md`; artifacts `results/c_isolation_baseline/` (gitignored); harness `branch_c_closeout_6m.py` reused unchanged on frozen 6m with F7 live. **Dual run bit-identical** (equal artefact SHA-256).
 - **Book filter:** DAY `(C,)`, H4/H1/M15 empty, no tier injection; F7 on. Funnel: 286 armed -> 41 DAY episodes -> 2 completions -> 1 C3 pass / 1 reject -> 1 route -> 0 ONE-STORY -> 1 claim -> 1 accepted / 0 expired -> 1 placed -> 1 fill.

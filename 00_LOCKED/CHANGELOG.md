@@ -6,6 +6,19 @@
 
 ---
 
+### 2026-12-01 - B ISOLATION BASELINE (POST-F7, TAG-OWNED)
+
+- **What:** `06_RESEARCH/B_ISOLATION_BASELINE_REPORT.md` - the B sub-bot's own funnel in a book only B can win (doctrine rollout step 3). Scope is tag **B only**; isolation is declared non-neutral (an upper bound on B's mixed contribution, never a share of it).
+- **Book:** frozen tiers narrowed to the triggers each already admits that are B - DAY `(B,)`, H4/H1/M15 empty (no tier injection, no tier-map change, **no B definition change**). F7 live (`BacktestRunner.supports_candidate_outcomes = True` on `main` @ `298cc44`).
+- **Measurement:** frozen 6m, 35,725 M5 bars / 249 batches / 0 errors, **dual run bit-identical** (normalised summary equal; all six artefact SHA-256 equal). Funnel: 286 armed / 652 episodes (DAY 41) / 16 completions (one B signal, 2025-11-13 19:00 UTC NY) / 3 C3 pass + 13 reject / 3 routes / 2 ONE-STORY / 1 claim / 1 accepted / 0 expired / 1 placed / 1 fill.
+- **First zero:** **C3 `not_in_between`** - 13 of 16 completions (81.3 %) close outside the POI body, far from marginal (+2.564 to +161.864, median +25.891). Pre-plan is secondary (25 of 41 DAY windows never complete). Everything downstream of C3 is clean (3 routes -> 2 ONE-STORY -> 1 place -> 1 fill).
+- **F7 finding:** inert on this book - all three routes confirm in-session (NY 19:00), so 0 session blocks, 0 resubmissions, 0 window-bound expiries. `menu_accepted = 1` vs 0 pre-F7 is a counter path that did not exist before; the funnel is otherwise **bit-identical** to the pre-F7 B close-out (16 / 13 / 3 / 2 / 1 / 1 / 1), so B adds no evidence to the A 3/6 erratum.
+- **B4:** this run measures current product B and does **not** resolve B4 (`B4_CLAIMED_RESOLVED: NO`); it reproduces B4's recorded upper bound exactly. B5 not authorised; no gate loosened.
+- **Files:** the new research note plus this governance set. Harness run verbatim; no `04_SRC` change, no test change, no constant/tier/fib/C3/session/risk edit; `locked_constants.py` untouched; artifacts gitignored under `results/b_isolation_baseline/`. The FROZEN scorecard's B row is confirmed unchanged and was not edited.
+- **NEXT:** B policy matrix v0 (or A-P2 design lock / E Hybrid design); E2-1 ruling, the F7 erratum, the B4 wording ruling and the mid-tier C2 question still open.
+
+---
+
 ### 2026-12-01 - C ISOLATION BASELINE (POST-F7, TAG-OWNED)
 
 - **What:** `06_RESEARCH/C_ISOLATION_BASELINE_REPORT.md` - the C sub-bot's own funnel in a book only C can win, the doctrine's rollout step 2 and the test that the A template generalises to a near-empty book. Scope is tag **C only**; isolation is declared non-neutral (an upper bound on C's mixed contribution, never a share of it).

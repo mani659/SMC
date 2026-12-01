@@ -1,5 +1,17 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-01 - B ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
+
+- **Authority:** Lead Architect, *B ISOLATION BASELINE - POST-F7 TAG-OWNED MEASUREMENT*. Doctrine rollout step 3. Harness `06_RESEARCH/scripts/branch_b_closeout_6m.py` reused **verbatim**; no `04_SRC` edit, no `locked_constants` change, no threshold/tier/fib/C3/expiry/session/risk edit, **no B definition change**.
+- **Deliverable:** `06_RESEARCH/B_ISOLATION_BASELINE_REPORT.md` (`B_ISOLATION_STATUS: PASS`); artifacts `06_RESEARCH/results/b_isolation_baseline/{run1,run2}/` (gitignored). Scope is tag **B only** in a **tag-owned book** - never a mixed share.
+- **Book filter (asserted at import):** frozen tiers narrowed to the triggers each tier already admits that are B - **DAY `(B,)`**, H4/H1/M15 empty (`_TIER_ADF` excludes B). **No tier injection** (that is the R1 counterfactual). Detection/confirmation TFs, `MENU_EXPIRY_BARS = 20`, the fib band and C3 frozen. F7 live on `main` (`298cc44`).
+- **Run:** frozen 6m, 35,725 M5 bars / 249 batches / 0 errors, loop start 2025-06-01 22:00 UTC. **Dual run bit-identical** (normalised `summary.json` equal; all six artefact SHA-256 equal; 30.0 / 30.1 min, concurrent). Hints 16,902 + 945 checks, 0 mismatches.
+- **Funnel:** armed **286** -> DAY episodes **41** (of 652 total) -> completions **16** (one B signal, 2025-11-13 19:00 UTC NY) -> C3 **3 pass / 13 reject** -> routes **3** (three nested POIs of one zone) -> ONE-STORY **2** -> claim **1** -> accepted **1** / expired **0** -> placed **1** -> fills **1**. Arithmetic closes on every seam.
+- **FIRST ZERO (measured):** **C3 `not_in_between` - 13 of 16 completions (81.3 %) close outside the POI body**; the gate fires exactly as frozen. Pre-plan is secondary: 25 of 41 DAY windows never complete (19 expire, 6 active). Everything downstream of C3 is 4/4 clean (3 routes -> 2 ONE-STORY -> 1 place -> 1 fill).
+- **F7 is inert on this book (measured):** all three routes confirm in-session (NY 19:00), so session blocks **0**, `menu_resubmitted = 0`, `menu_expired_unplaced = 0`, `menu_retry_blocked = 0`. `menu_accepted = 1` vs 0 pre-F7 is a counter path that did not exist before, not a behaviour change; B adds **no evidence** to the A 3/6-vs-6/6 erratum. Funnel otherwise **bit-identical** to the pre-F7 B close-out (16 / 13 / 3 / 2 / 1 / 1 / 1).
+- **B4 disclosure:** B4 wording review may still be **PENDING Architect**. This run measures current product B and **does not resolve B4** (`B4_CLAIMED_RESOLVED: NO`); it only reproduces B4's recorded upper bound exactly. B5 is not authorised.
+- **NEXT ACTION (single):** **B policy matrix v0** - or **A-P2 design lock**, or **E Hybrid design**. Pending separately: E2-1 ruling, F7 rescue-rate erratum, B4 wording ruling, mid-tier C2 question.
+
 ## 2026-12-01 - C ISOLATION BASELINE (POST-F7, TAG-OWNED) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, *C ISOLATION BASELINE - POST-F7 TAG-OWNED MEASUREMENT*. Doctrine rollout step 2. Harness `06_RESEARCH/scripts/branch_c_closeout_6m.py` reused **verbatim**; no `04_SRC` edit, no `locked_constants` change, no threshold/tier/C3/expiry/session/risk edit.
