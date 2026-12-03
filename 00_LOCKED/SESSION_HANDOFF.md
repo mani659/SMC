@@ -1,5 +1,17 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-03 - A-P1 WINDOW STAMP FORENSICS (HARNESS ONLY) - `CODE_CHANGED: NO`
+
+- **Authority:** Lead Architect, *A-P1 - WINDOW STAMP FORENSICS (HARNESS ONLY)*. Measurement only: no `04_SRC` behaviour change, no `locked_constants` change, no constant/tier/C3/session edit, no O3 implementation.
+- **Deliverables:** `06_RESEARCH/A_P1_WINDOW_STAMP_FORENSICS.md` (`AP1_STATUS: PASS`); harness export in `06_RESEARCH/scripts/branch_a_closeout_6m.py` (3 additive columns, no decision reads them); analysis `06_RESEARCH/scripts/a_p1_stamp_forensics.py` (fail-loud); artifacts `06_RESEARCH/results/a_p1_stamp_forensics/`.
+- **DIAGNOSIS CONFIRMED (from artefacts):** `poi-011682` H1 confirm 10-12 22:15, stamp **10-11 16:00**, bar end 10-13 17:00; `poi-013832` M15 confirm 11-16 23:05, stamp **11-14 23:45**, bar end 11-17 00:45; `poi-013339` H4 confirm 11-18 20:15, stamp **11-17 20:00**, bar end 11-19 16:00. All three confirmations **inside** the bar-counted window (by 1 d 5 h / 1 d 2 h / 19 h 45 m); stamps land 49.0 h / 49.0 h / 44.0 h short of it.
+- **Frame:** 47 routes - stamp = nominal projection **47/47**; stamp precedes the bar-counted end **28/47** (gaps 49 h x7, 44 h x5, 48 h x1, 1 h x15); stamp equals it **18/47**; confirmations outside the bar window **0/47**; one window truncated by the loaded series (`poi-012314`).
+- **Population correction (fail-loud):** the 5 `menu_expired_unplaced` routes are `poi-001020`, `poi-002374`, `poi-011682`, `poi-013832`, `poi-013339`; **two of them confirmed inside an allowed session** (asia) and expired anyway, because `now > deadline` is checked before the session gate. `session_blocks = 0` because F7 never blocks on session - it skips. Baseline §5.1's `blocked_session` label and §5.2's mechanism are superseded.
+- **Defect class widened:** 5/47 routes (10.6 %) of this book; the same gap-spanning windows occur on 183/592 fills in the parallel-books frame (latent exposure, not observed expiries).
+- **Equivalence proof:** the instrumented replay reproduces `a_isolation_baseline/run1` on all 12 compared summary keys (120 completions / 47 routes / 18 one-story / 24 placed / 23 fills / 458 episodes / 5 expired) - the added exports changed no decision.
+- **Errata flagged, not edited:** `A_ISOLATION_BASELINE_REPORT.md` §5.1 (population) and §5.2 (mechanism), `ISOLATION_SYNTHESIS_A_B_C.md` §4 (mechanism) - docs-only correction round still pending. The **3/6** figure stands; its explanation changes, and the defect also fires without any session involvement.
+- **NEXT ACTION (single):** Architect ruling on **O0 vs O3** (A-P2). If the stamp is ruled a defect, an O3 implement prompt follows; if normative, A-P2 re-opens as O0 with the erratum as the only change.
+
 ## 2026-12-02 - A-P2 DESIGN LOCK (WINDOW vs SESSION GAP) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, *A-P2 DESIGN LOCK - MENU/ONE-SHOT WINDOW vs SESSION GAP*. Design only: no `04_SRC` edit, no `locked_constants` change, no strategy run. Read-only data measurement used to date the window bounds.

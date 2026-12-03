@@ -179,6 +179,27 @@ def _close_ts(bar: Candle) -> datetime:
     return bar.timestamp + timedelta(minutes=bar.timeframe.minutes)
 
 
+def _engine_bar_end(menu, episode) -> datetime | None:
+    """Close of the detection bar at ``sweep_index + expiry_bars`` (engine rule).
+
+    A-P1 read-only twin of ``ProductMenuEngine._window_end_ts`` that does not
+    answer ``None`` merely because the bar had not closed when the candidate
+    was built — by export time the replay has consumed the whole frame, so the
+    bar is in the engine's series if it exists at all. ``None`` here means the
+    loaded detection series genuinely ends before the window's last bar.
+    """
+    if menu is None or episode is None:
+        return None
+    try:
+        det = menu._series[episode.tier.detection_tf]
+        end_index = episode.sweep_index + episode.tier.expiry_bars
+    except (AttributeError, KeyError, TypeError):
+        return None
+    if isinstance(end_index, int) and 0 <= end_index < len(det):
+        return _close_ts(det[end_index])
+    return None
+
+
 def _tf_name(tf) -> str | None:
     return getattr(tf, "name", None) or (str(tf) if tf is not None else None)
 
@@ -436,6 +457,11 @@ class ATap:
         self.armed_pois: set[str] = set()
         self.submits: list[dict] = []
         self.duplicates: list[dict] = []
+        # A-P1 forensics: the episode behind each bridged winner, so the
+        # bar-counted window end can be read from the engine's own detection
+        # series at export time (no offline re-derivation).
+        self.winner_episodes: dict = {}
+        self.winner_stamp_arg: dict = {}
         self.as_of: datetime | None = None
         self._orig = []
 
@@ -484,6 +510,15 @@ class ATap:
             out = original_candidate(
                 episode, route, tf, window_end_ts=window_end_ts
             )
+            if out is not None:
+                # A-P1: remember what the engine stamped and which episode it
+                # stamped it for (read-only capture; nothing is mutated).
+                # Keyed by the candidate OBJECT the engine returned — that is
+                # the object the funnel stores as ``winner["candidate"]``.
+                # ``route.route_id`` is not the winner id (the bridge builds
+                # ``<poi>:<trigger>@<bar>`` later), so it cannot key this join.
+                self.winner_episodes[id(out)] = episode
+                self.winner_stamp_arg[id(out)] = window_end_ts
             if out is None:
                 self.c3_rejects.append(
                     {
@@ -530,9 +565,17 @@ class ATap:
             poi_id = getattr(candidate, "poi_id", None)
             duplicate_before = len(self.duplicates)
             original_queue(candidate)
+            # A-P1 forensics (measure only): the F7 retry bound the adapter
+            # actually stores for this confirmation. ``_menu_deadline`` is a
+            # pure read of the candidate's own stamp; nothing is mutated.
+            try:
+                deadline = self.adapter._menu_deadline(candidate)
+            except Exception:  # pragma: no cover - never alter the run
+                deadline = None
             self.submits.append(
                 {
                     "poi_id": poi_id,
+                    "deadline": deadline.isoformat() if deadline else None,
                     "route_id": getattr(candidate, "route_id", None),
                     "trigger": _letter(getattr(candidate, "trigger", None)),
                     "direction": _letter(getattr(candidate, "direction", None)),
@@ -750,6 +793,14 @@ def run() -> int:
             except (TypeError, ValueError):
                 stamp = {}
         confirm_at = winner.get("confirm_at")
+        episode = tap.winner_episodes.get(id(candidate))
+        if episode is None:
+            # Fail loud: an unkeyed winner would silently export empty window
+            # ends, which is exactly the artefact gap A-P1 exists to close.
+            raise SystemExit(
+                f"FAIL LOUD: no episode captured for winner {winner.get('route_id')!r}"
+            )
+        bar_end = _engine_bar_end(tap.menu, episode)
         route_rows.append(
             {
                 "route_index": index,
@@ -766,6 +817,12 @@ def run() -> int:
                 "tp_price": getattr(candidate, "tp_price", None),
                 "t_arm": stamp.get("armed_ts"),
                 "t_sweep": stamp.get("sweep_ts"),
+                # A-P1 forensics: the stamp the engine wrote at candidate-build
+                # time (real bar close when it existed, else the nominal
+                # wall-clock projection). Exported verbatim, never re-derived.
+                "window_end_ts_stamped": stamp.get("window_end_ts"),
+                "sweep_index": getattr(episode, "sweep_index", None),
+                "window_end_ts_bar": bar_end.isoformat() if bar_end else None,
                 "t_confirm_utc": confirm_at.isoformat() if confirm_at else None,
                 "session_at_route": _session_name(confirm_at),
                 "confirm_bar": winner.get("confirm_bar"),
@@ -801,6 +858,7 @@ def run() -> int:
         order = order_by_poi.get(poi)
         fill = fill_by_poi.get(poi)
         row["t_submit_utc"] = submit["at"] if submit else None
+        row["t_deadline_adapter"] = submit.get("deadline") if submit else None
         row["session_at_submit"] = (
             submit["session_at_submit"] if submit else "none"
         )

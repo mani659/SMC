@@ -1,5 +1,13 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-03 A-P1 WINDOW STAMP FORENSICS (HARNESS ONLY) - `CODE_CHANGED: NO`
+- **[x] A-P1 FORENSICS (2026-12-03, COMPLETE - `AP1_STATUS: PASS`):** `06_RESEARCH/A_P1_WINDOW_STAMP_FORENSICS.md`. Harness-only export + analysis; no `04_SRC` edit, no constant, no O3.
+- **Diagnosis CONFIRMED from artefacts:** all three target confirmations sit inside the bar-counted F-5 window and were killed by the wall-clock deadline stamp (adapter stored the stamp verbatim; `now > deadline` already true at queue time on 5/5).
+- **Frame:** stamp = nominal 47/47 - stamp < bar end 28/47 - confirmations outside bar window 0/47 - 1 truncated window (*poi-012314*).
+- **Correction:** the 5 window expiries include **two in-session routes** (`poi-001020`, `poi-002374`); `session_blocks: 0` because F7 skips rather than blocks. Baseline §5.1/§5.2 + synthesis §4 errata still pending (docs-only).
+- **Funnel equivalence:** identical to `a_isolation_baseline/run1` on all 12 compared keys.
+- **NEXT = Architect O0 vs O3 ruling** (implement prompt only if O3 accepted). Open: erratum (D3), B4 (D4), E2-1 (D5), F control authorisation (D6), risk split Q1 (D7), episode ledger (D8).
+
 ## 2026-12-02 A-P2 DESIGN LOCK (WINDOW vs SESSION GAP) - `CODE_CHANGED: NO`
 - **[x] A-P2 DESIGN (2026-12-02, COMPLETE - `AP2_DESIGN_STATUS: PASS`):** `06_RESEARCH/A_P2_WINDOW_GAP_DESIGN.md`. Design only - no run, no `04_SRC`, no constants.
 - **Mechanism corrected (erratum):** the 3 gap-expired routes were **inside** F-5's window at confirmation; the deadline **stamp** (wall-clock `sweep_close + 20 x detection minutes`, ignoring weekend closure) had already passed and expires the candidate on `now > deadline` before the session check. Baseline 5.2 / synthesis 4 wording is superseded -> docs-only correction pending.

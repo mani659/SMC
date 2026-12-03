@@ -6,6 +6,18 @@
 
 ---
 
+### 2026-12-03 - A-P1 WINDOW STAMP FORENSICS (HARNESS ONLY)
+
+- **What:** `06_RESEARCH/A_P1_WINDOW_STAMP_FORENSICS.md` - proves or refutes A-P2's diagnosis from the run's own artefacts instead of from the code path plus a reconstruction. Harness export added (`window_end_ts_stamped`, `window_end_ts_bar`, `t_deadline_adapter`), analysis script `a_p1_stamp_forensics.py` with fail-loud assertions.
+- **Confirmed:** `poi-011682` / `poi-013832` / `poi-013339` confirmed inside the bar-counted window (1 d 5 h / 1 d 2 h / 19 h 45 m before its close) with a stamp 49.0 h / 49.0 h / 44.0 h earlier; the adapter stored that stamp as the F7 deadline and it was already past at queue time.
+- **Frame:** 47 routes - stamp = nominal projection 47/47, stamp precedes the bar-counted end 28/47, confirmations outside the bar window 0/47, one window truncated by the series end.
+- **Finding that widens the class:** the 5 window expiries include **two in-session routes** (`poi-001020` H1, `poi-002374` H4) that never touched a session gap; `session_blocks = 0` because F7 skips rather than blocks.
+- **Errata:** §5.1 population and §5.2 mechanism of `A_ISOLATION_BASELINE_REPORT.md`, and §4 of `ISOLATION_SYNTHESIS_A_B_C.md`, are superseded; the docs-only correction round remains pending. The 3/6 figure itself stands.
+- **Files:** the report, two research scripts, this governance set, gitignored artifacts under `06_RESEARCH/results/a_p1_stamp_forensics/`. No `04_SRC` change, no test change, no constant/tier/C3/session/risk edit; `locked_constants.py` untouched.
+- **NEXT:** Architect ruling O0 vs O3 (implement prompt only if O3 accepted).
+
+---
+
 ### 2026-12-02 - A-P2 DESIGN LOCK (WINDOW vs SESSION GAP)
 
 - **What:** `06_RESEARCH/A_P2_WINDOW_GAP_DESIGN.md` - the design lock for A-P2, deciding *whether and how* a rule may treat a one-shot window that spans the 20:00-24:00 UTC offline gap. Design only: no code, no constants, no strategy run; window bounds were dated from a read-only pass over the detection series.
