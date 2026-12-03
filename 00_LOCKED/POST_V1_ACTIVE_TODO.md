@@ -1,5 +1,12 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-02 A-P2 DESIGN LOCK (WINDOW vs SESSION GAP) - `CODE_CHANGED: NO`
+- **[x] A-P2 DESIGN (2026-12-02, COMPLETE - `AP2_DESIGN_STATUS: PASS`):** `06_RESEARCH/A_P2_WINDOW_GAP_DESIGN.md`. Design only - no run, no `04_SRC`, no constants.
+- **Mechanism corrected (erratum):** the 3 gap-expired routes were **inside** F-5's window at confirmation; the deadline **stamp** (wall-clock `sweep_close + 20 x detection minutes`, ignoring weekend closure) had already passed and expires the candidate on `now > deadline` before the session check. Baseline 5.2 / synthesis 4 wording is superseded -> docs-only correction pending.
+- **Staleness measured:** -48.4 % / **-139.3 %** / -0.2 % of SL distance at the next allowed bar; `poi-013832` arrives through its stop -> R7 must stay authoritative.
+- **Options:** O0 keep - O1 defer once - O2 hold-only - O3 one clock. **RECOMMENDED: O3** (bar count authoritative, no invented deadline), subject to the Architect ruling defect-vs-policy.
+- **NEXT = Architect accept/reject O0 vs O3** (implement prompt only if O3 accepted) | then A-P1 export + episode ledger D8 | E Hybrid design | F control run.
+
 ## 2026-12-01 ISOLATION SYNTHESIS A/B/C (DOCS ONLY) - `CODE_CHANGED: NO`
 - **[x] ISOLATION SYNTHESIS (2026-12-01, COMPLETE - `SYNTHESIS_STATUS: PASS`):** `06_RESEARCH/ISOLATION_SYNTHESIS_A_B_C.md`. Synthesis only - no run, no `04_SRC`, no constants. A/B/C baselines on one frozen 6m with F7 live: A 47/24/23, B 3/1/1, C 1/1/1, all funnels closed, dual run identical.
 - **First zero by tag:** A pre-plan (393/458) · B C3 in-between (13/16) · C pre-plan (39/41 DAY). Different stages => no single rule fix; global gate edits are banned.

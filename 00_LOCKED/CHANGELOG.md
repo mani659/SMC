@@ -6,6 +6,19 @@
 
 ---
 
+### 2026-12-02 - A-P2 DESIGN LOCK (WINDOW vs SESSION GAP)
+
+- **What:** `06_RESEARCH/A_P2_WINDOW_GAP_DESIGN.md` - the design lock for A-P2, deciding *whether and how* a rule may treat a one-shot window that spans the 20:00-24:00 UTC offline gap. Design only: no code, no constants, no strategy run; window bounds were dated from a read-only pass over the detection series.
+- **Finding (changed the question):** all three gap-expired A routes (`poi-011682`, `poi-013832`, `poi-013339`) were **inside** F-5's 20-detection-bar window when they confirmed. They expired because `window_end_ts` is `None` while the last window bar is open, so the deadline falls back to `sweep_close + 20 x detection-TF minutes` - wall-clock arithmetic that ignores weekend closure - which was already in the past; `_resubmit_menu_pending` tests `now > deadline` before the session gate. The residual is a **stamp/clock mismatch**, not a window closure.
+- **Record correction:** the mechanism sentence in `A_ISOLATION_BASELINE_REPORT.md` 5.2 and `ISOLATION_SYNTHESIS_A_B_C.md` 4 is superseded by this memo; a docs-only correction round is logged as pending (not performed here - outside this round's stage list).
+- **Staleness:** at the next allowed bar the candidates had drifted -48.4 %, -139.3 % and -0.2 % of SL distance; `poi-013832` would arrive 4.0 **through** its stop. R7 (`zone_place_allowed`) is the guard and must stay authoritative; order expiry still bounds a resting order.
+- **Options:** O0 keep as-is - O1 defer the deadline to the next session open once - O2 extend the hold only - O3 one clock (bar count authoritative; timestamp re-derived from closed bars only). **Recommended O3**, subject to the Architect ruling defect-vs-policy; O1 rejected because it redefines the one-shot window for every tag.
+- **Erratum linkage:** 3/6 stays operative for the recorded build under every option; 6/6 remains an upper bound on blocked instants and is never a product-path rate. Ten behavioural acceptance tests specified, no constants.
+- **Files:** the design note plus this governance set. No `04_SRC` change, no test change, no constant/tier/C3/session/risk edit, no run; `locked_constants.py` untouched.
+- **NEXT:** Architect accept/reject O0 vs O3 (implement prompt only if O3 accepted).
+
+---
+
 ### 2026-12-01 - ISOLATION SYNTHESIS A/B/C (DOCS ONLY)
 
 - **What:** `06_RESEARCH/ISOLATION_SYNTHESIS_A_B_C.md` - the cross-tag synthesis of the three completed isolation baselines, so the programme stops re-deriving per-tag numbers and starts deciding. No new run: it reads A, C and B on one frozen 6m window with F7 live.

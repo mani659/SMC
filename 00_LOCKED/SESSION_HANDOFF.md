@@ -1,5 +1,16 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-02 - A-P2 DESIGN LOCK (WINDOW vs SESSION GAP) - `CODE_CHANGED: NO`
+
+- **Authority:** Lead Architect, *A-P2 DESIGN LOCK - MENU/ONE-SHOT WINDOW vs SESSION GAP*. Design only: no `04_SRC` edit, no `locked_constants` change, no strategy run. Read-only data measurement used to date the window bounds.
+- **Deliverable:** `06_RESEARCH/A_P2_WINDOW_GAP_DESIGN.md` (`AP2_DESIGN_STATUS: PASS`), 9 sections: measured facts, current semantics, options O0/O1/O2/O3, option assessment, recommendation, acceptance tests, non-goals, erratum linkage, status.
+- **FINDING THAT CHANGES THE QUESTION (fail-loud erratum):** the three gap-expired A routes were **inside** F-5's bar-counted window at confirmation (by 2 h, 18 h 45 m and 1 d 19 h 45 m). They died because the deadline **stamp** is `sweep_close + 20 x detection-TF minutes` - wall-clock arithmetic that ignores weekend closure - already in the past at confirmation, and `_resubmit_menu_pending` tests `now > deadline` before the session gate. So the residual is a **stamp/clock mismatch**, not "the window closed in the gap". The mechanism sentence in `A_ISOLATION_BASELINE_REPORT.md` 5.2 and `ISOLATION_SYNTHESIS_A_B_C.md` 4 is **superseded** by this memo; a docs-only correction round is pending.
+- **Measured staleness:** at the next allowed bar the plans had drifted -48.4 %, **-139.3 %** and -0.2 % of SL distance; `poi-013832` would be submitted with price 4.0 **through** its stop. R7 (`zone_place_allowed`, `ZONE_REFINEMENT_ATR` band) remains the composition guard and must stay authoritative.
+- **Options:** O0 keep as-is - O1 defer deadline to next session open once - O2 extend hold only, never the clock - O3 **one clock** (no invented deadline; the bar count is authoritative, timestamp re-derived from closed bars only). O1 rejected: it buys the same 3 submissions by redefining the one-shot window for every tag.
+- **RECOMMENDED_OPTION: O3**, subject to the Architect ruling *defect or policy* (O0 if the wall-clock stamp is normative). Lookahead-safe by construction; B/C must stay bit-identical.
+- **Erratum 3/6 vs 6/6:** 3/6 stays operative under O0/O2/O3 (a post-O3 figure must be re-measured, never rewritten); 6/6 remains an upper bound on blocked instants and is never a product-path rate. Ten behavioural acceptance tests specified, no constants.
+- **NEXT ACTION (single):** Architect accept/reject **O0 vs O3**; if O3 is accepted, an implement prompt follows (it is a `04_SRC` change, not authorised by this round).
+
 ## 2026-12-01 - ISOLATION SYNTHESIS A/B/C (DOCS ONLY) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, *ISOLATION SYNTHESIS MEMO - DOCS ONLY*. No `04_SRC` edit, no `locked_constants` change, no new run: synthesises the three baselines already on `main` (A, C `298cc44`, B `8bdb981`).
