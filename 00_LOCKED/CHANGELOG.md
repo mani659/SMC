@@ -6,6 +6,19 @@
 
 ---
 
+### 2026-12-05 - R7 STALE-PLAN DESIGN LOCK (DOCS ONLY)
+
+- **What:** `06_RESEARCH/R7_STALE_PLAN_DESIGN.md` - a ruling menu for whether placement must refuse a plan already invalid against current market (the O3 hazard `poi-013832`). `LOGIC_CHANGED: NO`; no `04_SRC` file edited, no constant written, `locked_constants.py` diff empty.
+- **Facts pinned:** SHORT, entry 4078.849, stop 4088.991269, market at placement 4094.638 (M1 close 2025-11-17 00:00), **5.647 through** a 10.142 SL (55.7 %), 15.789 adverse from entry (155.7 % of SL); R7 admitted it, `skip_place_far_from_zone` stayed 1, filled 00:05 at the plan's own entry.
+- **Gate semantics:** `zone_place_allowed` (`fill_regime_policy.py:111-150`) tests market vs zone +/- `0.5 x ATR` only; `direction` is unused; the plan's stop is never read. Risk sizes on `abs(entry - sl)` (`risk_engine.py:251`), so a stale plan is still `ENTER`-eligible. `runner.cancel_pending_for_poi` (`runner.py:788-802`) kills a violated POI's **resting** order only - so an arriving plan after the breach has no invalidation test at all.
+- **Design trap recorded:** an R7 refusal arms an R9 intent whose limit-touch test is already true when market is past the limit; a naive stop-breach rule would place one bar later unless it retires or also gates `_place_due_intents`.
+- **Options:** O0 keep + document; **O1 direction-aware stop-breach refusal (recommended, with O3 contract/pinning)**; O2 excursion band X (not recommended - X chosen after the fact = threshold fishing); O3 contract clarification only.
+- **Predicted, not measured:** A `47 / 29 / 26 -> 47 / 28 / 25` under O1-retire (only `poi-013832` affected); B/C expected bit-identical. No run made - docs-only round, suite unchanged at 1580 passed / 7 skipped.
+- **Scope:** no session hour, `MENU_EXPIRY_BARS`, C3, R7 band, detector or constant touched; O3 stays **closed**.
+- **NEXT:** Architect accept O1, or choose O0 / O2 / O3 / defer.
+
+---
+
 ### 2026-12-03 (2) - O3 ONE CLOCK (BAR-INDEX AUTHORITY) IMPLEMENTED
 
 - **What:** the F7 retry deadline is no longer a wall-clock estimate. `ProductMenuEngine._win` writes the window end only when its last detection bar has closed (else `None`) and stamps `window_end_bar_index`; the new `window_state_for()` reports `closed`/`open`/`unknown` from **closed** detection bars; `PipelineAdapter` re-derives the deadline per bar and expires only on the closed index clock. The `sweep_close + 20 x det-minutes` projection is deleted in the engine and in `_menu_deadline`. New counter `menu_dropped_unknown_window` (0 in A/B/C).

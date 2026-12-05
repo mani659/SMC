@@ -1,5 +1,16 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-05 - R7 STALE-PLAN DESIGN LOCK (DOCS ONLY) - `LOGIC_CHANGED: NO`
+
+- **Authority:** Lead Architect, *R7 STALE-PLAN DESIGN LOCK - DOCS ONLY*, after the O3 hazard measurement (`poi-013832` placed 5.65 through its stop). No `04_SRC` edit, no constant written, `locked_constants.py` diff empty.
+- **Deliverable:** `06_RESEARCH/R7_STALE_PLAN_DESIGN.md` - facts, current gate semantics, options O0/O1/O2/O3, lookahead + spray assessment, recommendation, acceptance tests, and an explicit statement that O3 stays closed.
+- **Core finding:** R7 (`zone_place_allowed`, `fill_regime_policy.py:111-150`) is a **composition** guard only - market vs zone +/- 0.5xATR - and never reads the plan's stop; `direction` is accepted but unused. Risk sizes on `abs(entry - sl)` (`risk_engine.py:251`), so a plan past its stop is still `ENTER`-eligible. The system already treats a violated POI as a dead thesis, but `runner.cancel_pending_for_poi` (`runner.py:788-802`) can only reach orders that **already rest** - a plan arriving after the breach is placed. That asymmetry, not the 5.65 distance, is the defect class.
+- **Second finding (design-critical):** a refusal at the R7 seam **arms an R9 intent**, and R9's re-entry test includes a **limit touch** (`bar.high >= limit` for a short) which is **already true** when market is above the limit. A naive O1 would therefore place the same stale plan one bar later. Any stop-breach rule must either retire (no intent) or also gate `_place_due_intents`.
+- **Recommendation:** **O1 (+O3)** - refuse when market is already through the plan's own stop (direction-aware, inclusive), using a value the plan already owns (no new threshold, no constant), retire at the immediate seam, plus R7 contract clarification and pinning tests. **O2 (band X) not recommended** - X would be chosen after seeing the failing case (threshold fishing); documented as revisit-only behind a pre-registered study over all 47 A routes.
+- **Predicted, NOT measured:** under O1-retire, A would move `47 / 29 / 26 -> 47 / 28 / 25` (only `poi-013832` is affected; `poi-013339` is 0.02 inside its stop). No run was made - docs-only round. B `3/1/1` and C `1/1/1` expected bit-identical, to be **proved** if implemented.
+- **Hard non-goals:** no session hour, no `MENU_EXPIRY_BARS`, no C3/trigger/pillar/detector, no R7 band value, no new constant, no PF/expectancy claim.
+- **NEXT ACTION (single):** Architect **accept O1, or choose O0 / O2 / O3 / defer**. O3 remains closed; suite unchanged at 1580 passed / 7 skipped (no code touched).
+
 ## 2026-12-03 (2) - O3 ONE CLOCK IMPLEMENTED (BAR-INDEX AUTHORITY) - `LOGIC_CHANGED: YES` (deadline encoding only)
 
 - **Authority:** Lead Architect, *O3 IMPLEMENT - ONE CLOCK (BAR-INDEX AUTHORITY)*, after A-P2 `RECOMMENDED_OPTION: O3` and A-P1 `DIAGNOSIS_CONFIRMED: YES`.

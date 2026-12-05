@@ -1,5 +1,13 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-05 R7 STALE-PLAN DESIGN LOCK (DOCS ONLY) - `CODE_CHANGED: NO`
+- **[x] R7 DESIGN LOCK (2026-12-05, COMPLETE - `R7_DESIGN_STATUS: PASS`):** `06_RESEARCH/R7_STALE_PLAN_DESIGN.md` - O0/O1/O2/O3 menu, lookahead + spray analysis, recommended option, acceptance tests, O3-closed statement.
+- **Finding:** R7 is composition-only (market vs zone band) and ignores the plan's stop; risk sizes on `abs(entry - sl)`; violation cancellation reaches resting orders only, so an arriving stale plan is placed. `poi-013832` = 5.65 through a 10.14 SL (55.7 % past stop, 155.7 % adverse from entry), admitted and filled at 00:05.
+- **Trap documented:** R7 refusal arms an R9 intent whose limit-touch test is already true when market is past the limit - O1 must retire or re-test at the intent seam, else the hazard just moves one bar.
+- **Recommended:** **O1 (+O3)** - direction-aware stop-breach refusal on the plan's own stop (no new constant), retire at the immediate seam; R7 contract clarified + pinned. **O2 not recommended** (band X = threshold fishing after the fact).
+- **Predicted (not measured):** A `47 / 29 / 26 -> 47 / 28 / 25` under O1-retire; B/C expected bit-identical (must be proved on implementation).
+- **NEXT = Architect accept O1 OR choose O0 / O2 / O3 / defer.** Then: implement if accepted | D3 erratum remainder | B4 | E2-1 / E Hybrid | F control run | risk split Q1 | episode ledger D8.
+
 ## 2026-12-03 (2) O3 ONE CLOCK IMPLEMENTED - `LOGIC_CHANGED: YES` (deadline encoding only)
 - **[x] O3 IMPLEMENT (2026-12-03, COMPLETE - `O3_STATUS: PASS`):** `06_RESEARCH/O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md` + `scripts/o3_one_clock_compare.py` (fail-loud). The bar index is the only deadline authority; no wall-clock estimate anywhere in the F7 path.
 - **A:** `47 / 24 / 23 -> 47 / 29 / 26`; window expiries 5 -> 0; stamp-class 5/5 rescued (3 fills, 2 placed-unfilled). No route added or removed; C3 73 and ONE-STORY 18 unchanged.
