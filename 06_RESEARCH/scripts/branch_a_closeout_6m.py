@@ -506,9 +506,16 @@ class ATap:
         # 2. C3 in-between rejects at the single menu choke point.
         original_candidate = self.menu._candidate
 
-        def tapped_candidate(episode, route, tf, *, window_end_ts=None):
+        def tapped_candidate(
+            episode, route, tf, *, window_end_ts=None,
+            window_end_bar_index=None,
+        ):
             out = original_candidate(
-                episode, route, tf, window_end_ts=window_end_ts
+                episode,
+                route,
+                tf,
+                window_end_ts=window_end_ts,
+                window_end_bar_index=window_end_bar_index,
             )
             if out is not None:
                 # A-P1: remember what the engine stamped and which episode it

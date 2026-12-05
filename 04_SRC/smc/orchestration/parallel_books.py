@@ -562,6 +562,22 @@ class ParallelBookMenu:
                 return engine.tier_for(detection_tf)
         return None
 
+    def window_state_for(
+        self, poi_id, sweep_ts=None, *, detection_tf=None
+    ) -> tuple[str, datetime | None]:
+        """O3 one-clock query across books (the first non-unknown wins).
+
+        Delegates to each book's engine; the books are independent one-shot
+        menus, so at most one of them owns this episode.
+        """
+        for bid in self._order:
+            state, value = self._engines[bid].window_state_for(
+                poi_id, sweep_ts, detection_tf=detection_tf
+            )
+            if state != "unknown":
+                return (state, value)
+        return ("unknown", None)
+
     def counters(self) -> dict:
         """Aggregate + per-book funnel counters (measurement only)."""
         per_book = {bid: self._engines[bid].counters() for bid in self._order}

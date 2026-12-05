@@ -125,6 +125,14 @@ alone** and must not be averaged, pooled or "cross-validated" with B/C. Likewise
 deferral that cost A `poi-001020` and `poi-002374` **did not fire in B or C** — that makes the
 deferral **untested** outside A, not proven neutral.
 
+> **Erratum (2026-12-03, O3 implemented) — mechanism and attribution.** Two statements above are
+> superseded. (1) The three "expired at window bound" routes were **inside** their bar-counted window;
+> they died on the wall-clock deadline stamp, not on the window (A‑P1 §2). (2) `poi-001020` and
+> `poi-002374` were not cost by the one-bar deferral either — their stamp was 1 h early and expired
+> them on the first resubmit bar, in-session. With the stamp removed (bar index only) all five place,
+> three fill, while **B/C stay bit-identical** — which is the identity this section's argument relies
+> on. See `O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md` (§4.1, §4.2, §6). The **3/6** figure is unchanged as history.
+
 ---
 
 ## 5. What NOT to do

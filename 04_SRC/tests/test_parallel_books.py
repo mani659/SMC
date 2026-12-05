@@ -509,7 +509,19 @@ def test_c1_second_book_is_blocked_after_the_first_books_window_closed():
         as_of=BASE + timedelta(hours=5, minutes=15),
     )
     assert emitted.trigger == "B"
-    window_end = emitted.window_end_ts
+    # O3 one clock: the window end is NOT estimated at confirmation — the
+    # candidate carries the window's bar index and the engine's own index
+    # clock supplies the instant once that detection bar has closed.
+    assert emitted.window_end_ts is None
+    stamp = json.loads(emitted.candidate.signal_data_json)["product_menu"]
+    assert stamp["window_end_bar_index"] == 20
+    advanced = [_confirm(Timeframe.H4, 240 * k) for k in range(1, 21)]
+    menu.on_execution_bar(
+        {Timeframe.H4: advanced},
+        as_of=advanced[-1].timestamp + timedelta(hours=4),
+    )
+    state, window_end = menu.window_state_for("poi-1", BASE)
+    assert state == "closed"
     assert window_end is not None
 
     # 8 days later the first book's MENU WINDOW is long closed; the second

@@ -121,6 +121,12 @@ only the risk/placement seam, exactly as designed.
 | `poi-013832` | M15 | 2025-11-16 23:05 | blocked_session | **expired unplaced** |
 | `poi-013339` | H4 | 2025-11-18 20:15 | blocked_session | **expired unplaced** |
 
+> **Erratum (2026-12-03, O3 implemented) — population label.** The `blocked_session` label above is
+> superseded: F7 never *blocks* on session (it skips submission and keeps the hold), and A‑P1 measured
+> `session_blocks = 0` with **two of the five expiries confirmed in-session** (asia). The rows are kept
+> as recorded. See `A_P1_WINDOW_STAMP_FORENSICS.md` §4 and
+> `O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md` §4.1.
+
 **F7 rescue rate on the product path: 3 / 6** (all three filled; two of the three were held only
 hours past the gap, one — `poi-012314` — was held to a wider window).
 
@@ -140,6 +146,15 @@ and while `is_allowed_session` is false no submission is attempted at all. So:
 
 This is the frozen window doing its job, not a session defect: F7 cannot extend a one-shot window,
 and it correctly refuses to place outside it.
+
+> **Erratum (2026-12-03, O3 implemented) — mechanism.** The sentence above is **superseded**. All three
+> confirmations were **inside** F‑5's bar-counted window when they confirmed (A‑P1 §2: by 1 d 5 h 15 m,
+> 1 d 1 h 40 m and 19 h 45 m). They died on the F7 deadline **stamp**, which was a wall-clock
+> projection (`sweep_close + 20 × detection-TF minutes`) written while the window's last detection bar
+> was still open — already in the past at queue time because it ignores weekend closure. The **3/6**
+> figure stands as the historical product-path result for this build and is not rewritten; the
+> mechanism is corrected here. O3 deletes the projection (bar index is the only authority): all five
+> stamp-class routes now place, three fill. See `O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md`.
 
 **Discrepancy recorded (fail-loud).** `F7_RESUBMIT_IMPLEMENTATION_NOTE.md` reports **6/6 rescued**
 from an M1 replay of the six blocked instants. That replay placed each candidate at 00:00 UTC

@@ -15,6 +15,12 @@ Under frozen Architect Ruling S2, session gating is an operational execution ove
 
 All 6 of the known session-blocked confirmations from the Branch A 6-month product scan were measured on real historical market data: **6 / 6 (100.0%) were successfully rescued and placed at 00:00 UTC**, resulting in **3 immediate fills** and 3 active limit placements.
 
+> **Caveat (2026-12-03, `O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md`).** This 6/6 is an **upper bound from a
+> replay**, not a product-path rate: the replay omitted the menu window bound, the one-bar deferral
+> **and** the deadline stamp the product path applied (the stamp was a wall-clock projection, since
+> removed by O3). The product-path figure for the recorded build was **3/6**, and under O3 the measured
+> stamp-class result is **5/5 placed, 3 filled** — a different population, not a ratio over these six.
+
 ---
 
 ## 2. Architect Rulings Enforced

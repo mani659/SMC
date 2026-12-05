@@ -120,13 +120,15 @@ class _RecordingRunner:
 
 
 def _candidate(poi_id="poi-1", *, window_end_ts=None, sweep_ts=None,
-               detection_tf="H4") -> CandidateEntry:
+               detection_tf="H4", window_end_bar_index=None) -> CandidateEntry:
     stamp = {"armed_ts": BASE.isoformat(), "tier": "H4",
              "detection_tf": detection_tf}
     if window_end_ts is not None:
         stamp["window_end_ts"] = window_end_ts.isoformat()
     if sweep_ts is not None:
         stamp["sweep_ts"] = sweep_ts.isoformat()
+    if window_end_bar_index is not None:
+        stamp["window_end_bar_index"] = window_end_bar_index
     return CandidateEntry(
         direction=Direction.LONG,
         entry_price=2495.0,
@@ -534,17 +536,19 @@ def test_no_window_stamp_means_no_retry_and_no_invented_deadline():
     assert len(runner.submitted) == 1
 
 
-def test_deadline_falls_back_to_the_locked_expiry_when_unstamped():
-    """F7: sweep_ts + locked expiry over the stamped detection TF."""
+def test_deadline_is_never_estimated_from_the_wall_clock():
+    """O3: no wall-clock fallback — an unknown instant stays unknown.
+
+    The removed rule was ``sweep_ts + MENU_EXPIRY_BARS x det-minutes``. It
+    ignored market closures and expired confirmations the bar-counted window
+    still held, so a stamp without an instant must yield ``None``.
+    """
     menu = _menu()
     adapter = PipelineAdapter(
         PipelineEngine(), timeframe=Timeframe.M5, menu_confirmation=menu
     )
     candidate = _candidate(sweep_ts=BASE, detection_tf="H4")
-    expected = BASE + timedelta(
-        minutes=(Timeframe.H4.minutes * MENU_EXPIRY_BARS) + Timeframe.H4.minutes
-    )
-    assert adapter._menu_deadline(candidate) == expected
+    assert adapter._menu_deadline(candidate) is None
 
 
 def test_dead_poi_pending_is_dropped_by_prune():
@@ -602,26 +606,111 @@ def test_paper_runner_notification_is_optional_for_stub_adapters():
     runner._notify_candidate_outcome(_candidate(), accepted=True, reason="dry_run")
 
 
-def test_winner_stamps_the_window_end_for_the_retry_bound():
-    """F5/F7: the winner and its candidate carry the menu window end."""
+def _won_menu():
+    """Menu with one POI whose window is OPEN at confirmation (O3 fixture)."""
     menu = _menu()
-    poi = _poi()
-    menu.register_armed(poi, Timeframe.H4, armed_ts=BASE)
-    menu.on_execution_bar(
-        {Timeframe.H4: [_sweep(Timeframe.H4, 0)]}, as_of=H4_CLOSE
-    )
+    sweep = _sweep(Timeframe.H4, 0)
+    menu.register_armed(_poi(), Timeframe.H4, armed_ts=BASE)
+    menu.on_execution_bar({Timeframe.H4: [sweep]}, as_of=H4_CLOSE)
     confirm = _confirm(Timeframe.M5, 245)
     winners = menu.on_execution_bar(
         {Timeframe.M5: [confirm]}, as_of=confirm.timestamp + timedelta(minutes=5)
     )
     assert len(winners) == 1
-    winner = winners[0]
-    # No detection bar past the sweep has closed yet → nominal window end
-    # (sweep bar close 04:00 + the locked expiry over the H4 detection TF).
-    expected = H4_CLOSE + timedelta(
+    return menu, winners[0], sweep.timestamp
+
+
+def _close_window(menu, *, bars: int = MENU_EXPIRY_BARS):
+    """Ingest the detection bars up to the window's last index."""
+    advanced = [_bar(Timeframe.H4, 240 * k) for k in range(1, bars + 1)]
+    menu.on_execution_bar(
+        {Timeframe.H4: advanced},
+        as_of=advanced[-1].timestamp + timedelta(hours=4),
+    )
+    return advanced[-1].timestamp + timedelta(hours=4)
+
+
+def test_winner_carries_the_bar_index_and_no_estimate_while_open():
+    """O3: the window end is UNKNOWN while its last detection bar is open.
+
+    The candidate carries the window's own bar index so the deadline can be
+    re-derived later; the timestamp stays ``None`` instead of being projected
+    from the wall clock.
+    """
+    menu, winner, sweep_ts = _won_menu()
+    assert winner.window_end_ts is None
+    stamp = json.loads(winner.candidate.signal_data_json)["product_menu"]
+    assert stamp["window_end_ts"] is None
+    assert stamp["window_end_bar_index"] == MENU_EXPIRY_BARS
+    assert stamp["armed_ts"] == BASE.isoformat()
+    assert menu.window_state_for("poi-1", sweep_ts) == ("open", None)
+
+
+def test_window_state_closes_on_the_window_bar_and_not_before():
+    """O3: the index clock reports the CLOSED bar's close, once only."""
+    menu, _winner, sweep_ts = _won_menu()
+    assert menu.window_state_for("poi-1", sweep_ts) == ("open", None)
+
+    end = _close_window(menu)
+    assert menu.window_state_for("poi-1", sweep_ts) == ("closed", end)
+    # Unknown POIs / wrong sweep identities are never guessed.
+    assert menu.window_state_for("poi-unknown", sweep_ts) == ("unknown", None)
+    assert menu.window_state_for(
+        "poi-1", sweep_ts + timedelta(hours=1)
+    ) == ("unknown", None)
+
+
+def test_an_open_window_hold_is_not_expired_on_a_past_projection():
+    """O3 regression: no invented past deadline may kill an in-window hold.
+
+    The old projection (sweep close + 20 H4 spans) is already in the past two
+    days after confirmation while the bar-counted window is still open; the
+    confirmation must stay pending and only die after its last bar closes.
+    """
+    menu, _winner, sweep_ts = _won_menu()
+    adapter = PipelineAdapter(
+        PipelineEngine(), timeframe=Timeframe.M5, menu_confirmation=menu
+    )
+    runner = _RecordingRunner()
+    adapter.attach(runner)
+
+    candidate = _candidate(
+        window_end_bar_index=MENU_EXPIRY_BARS, sweep_ts=sweep_ts
+    )
+    assert adapter._menu_deadline(candidate) is None
+    adapter.queue_menu_candidate(candidate)
+    assert adapter.menu_counters()["menu_pending"] == 1
+
+    projection = H4_CLOSE + timedelta(
         minutes=Timeframe.H4.minutes * MENU_EXPIRY_BARS
     )
-    assert winner.window_end_ts == expected
-    payload = json.loads(winner.candidate.signal_data_json)
-    assert payload["product_menu"]["window_end_ts"] == expected.isoformat()
-    assert payload["product_menu"]["armed_ts"] == BASE.isoformat()
+    adapter._resubmit_menu_pending(projection + timedelta(days=2))
+    counters = adapter.menu_counters()
+    assert counters["menu_expired_unplaced"] == 0
+    assert counters["menu_pending"] == 1
+
+    end = _close_window(menu)
+    adapter._resubmit_menu_pending(end + timedelta(minutes=5))
+    counters = adapter.menu_counters()
+    assert counters["menu_expired_unplaced"] == 1
+    assert counters["menu_pending"] == 0
+
+
+def test_hold_with_an_unlocatable_episode_is_dropped_not_kept_forever():
+    """O3: no episode, no index clock — the hold is dropped and counted."""
+    menu = _menu()
+    adapter = PipelineAdapter(
+        PipelineEngine(), timeframe=Timeframe.M5, menu_confirmation=menu
+    )
+    adapter.attach(_RecordingRunner())
+    adapter.queue_menu_candidate(
+        _candidate("poi-ghost", window_end_bar_index=MENU_EXPIRY_BARS,
+                   sweep_ts=BASE)
+    )
+    assert adapter.menu_counters()["menu_pending"] == 1
+
+    adapter._resubmit_menu_pending(H4_CLOSE)
+    counters = adapter.menu_counters()
+    assert counters["menu_pending"] == 0
+    assert counters["menu_dropped_unknown_window"] == 1
+    assert counters["menu_expired_unplaced"] == 0

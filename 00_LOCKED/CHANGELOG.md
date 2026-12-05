@@ -6,6 +6,20 @@
 
 ---
 
+### 2026-12-03 (2) - O3 ONE CLOCK (BAR-INDEX AUTHORITY) IMPLEMENTED
+
+- **What:** the F7 retry deadline is no longer a wall-clock estimate. `ProductMenuEngine._win` writes the window end only when its last detection bar has closed (else `None`) and stamps `window_end_bar_index`; the new `window_state_for()` reports `closed`/`open`/`unknown` from **closed** detection bars; `PipelineAdapter` re-derives the deadline per bar and expires only on the closed index clock. The `sweep_close + 20 x det-minutes` projection is deleted in the engine and in `_menu_deadline`. New counter `menu_dropped_unknown_window` (0 in A/B/C).
+- **A (same 6m window, dual-run):** routes **47 -> 47** with no route added or removed; window expiries **5 -> 0**; **placed 24 -> 29**; **fills 23 -> 26**; placed-unfilled 1 -> 3. All five `menu_expired_unplaced` routes place (`poi-001020`, `poi-011682` unfilled; `poi-002374`, `poi-013832`, `poi-013339` fill).
+- **Controls (hard gate):** B funnel **3/1/1** and C funnel **1/1/1** unchanged, all six CSVs byte-identical per branch, zero summary diffs beyond wall-clock keys.
+- **Determinism:** A run1 == run2 (normalised summary equal, 4 CSVs identical, `ARTIFACT_SHA256` equal). Suite **1580 passed / 7 skipped**.
+- **Hazard:** `poi-013832` placed with market 4094.638 vs stop 4088.991 (**5.65 through**) - R7 admitted it and it filled at 00:05; R7 band adequacy recorded as a new open question, no expectancy claim.
+- **Unchanged:** `MENU_EXPIRY_BARS` (20), session allow-list and the 20:00-24:00 gap, C3, R7 policy, ONE-STORY, R9, lot/risk; `locked_constants.py` diff empty.
+- **Errata:** baseline §5.1/§5.2, synthesis §4 and F7 note §1 carry dated supersession notes; 3/6 stays as history, 6/6 stays an upper bound.
+- **Files:** `O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md`, `scripts/o3_one_clock_compare.py`, the three harness taps, and the code/tests listed in the note §3. Artifacts gitignored under `results/o3_one_clock/`.
+- **NEXT:** Architect accept O3 + commit, or rollback.
+
+---
+
 ### 2026-12-03 - A-P1 WINDOW STAMP FORENSICS (HARNESS ONLY)
 
 - **What:** `06_RESEARCH/A_P1_WINDOW_STAMP_FORENSICS.md` - proves or refutes A-P2's diagnosis from the run's own artefacts instead of from the code path plus a reconstruction. Harness export added (`window_end_ts_stamped`, `window_end_ts_bar`, `t_deadline_adapter`), analysis script `a_p1_stamp_forensics.py` with fail-loud assertions.

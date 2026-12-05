@@ -1,5 +1,20 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-03 (2) - O3 ONE CLOCK IMPLEMENTED (BAR-INDEX AUTHORITY) - `LOGIC_CHANGED: YES` (deadline encoding only)
+
+- **Authority:** Lead Architect, *O3 IMPLEMENT - ONE CLOCK (BAR-INDEX AUTHORITY)*, after A-P2 `RECOMMENDED_OPTION: O3` and A-P1 `DIAGNOSIS_CONFIRMED: YES`.
+- **Change:** the F7 deadline is no longer estimated. `_win` stamps `window_end_ts` verbatim (`None` while the window's last detection bar is open) plus `window_end_bar_index = sweep_index + expiry_bars`; the new `ProductMenuEngine.window_state_for` answers `closed`/`open`/`unknown` from **closed** detection bars only; `PipelineAdapter` resolves that clock per resubmit bar and expires only when it reports `closed`. The `sweep_close + 20 x det-minutes` projection is deleted in the engine and in `_menu_deadline`. `MENU_EXPIRY_BARS`, session hours, C3, R7 policy, ONE-STORY, lot and risk untouched; `locked_constants.py` diff empty.
+- **A before -> after (same 6m window, dual-run):** routes **47 -> 47** (none added or removed), claims 29, accepted 24 -> **29**, window expiries **5 -> 0**, **placed 24 -> 29**, **fills 23 -> 26**, placed-unfilled 1 -> 3. `A_ROUTES_PLACES_FILLS: 47/24/23 -> 47/29/26`.
+- **Stamp-class rescued 5/5:** `poi-001020` placed (unfilled), `poi-002374` filled, `poi-011682` placed (unfilled), `poi-013832` filled, `poi-013339` filled.
+- **Deviation stated openly:** A-P2 §6.3 expected the two in-session routes to stay expired; they were inside their window with a 1 h-early stamp, so O3 rescues them too. The governing test is §6.2 ("no early expiry on an estimate"), not §6.3's O1 framing.
+- **Hazard measured:** `poi-013832` placed at 00:00 with M1 close 4094.638 against a 4088.991 stop (**5.65 through**); R7 admitted it (`skip_place_far_from_zone` still 1) and it filled at 00:05. **R7 band adequacy / a staleness check at placement is a NEW open question** - not an O3 defect (the window was never closed). No outcome, PF or expectancy claim.
+- **Controls:** B and C **bit-identical** - funnels 3/1/1 and 1/1/1, all six CSVs byte-identical per branch, zero summary diffs beside wall-clock keys; new counter `menu_dropped_unknown_window = 0` everywhere.
+- **Determinism / suite:** A run1 == run2 (normalised summary equal, 4 CSVs identical, `ARTIFACT_SHA256` equal); **1580 passed / 7 skipped**.
+- **Discarded (fail-loud):** the first B/C run pair predates the harness taps accepting the new kwarg (`TypeError` swallowed as `MENU_ERROR`, C3/routing dead). Kept aside under `results/o3_one_clock/*.invalid_harness_tap/`, unused; every control number comes from the reruns.
+- **Errata closed:** `A_ISOLATION_BASELINE_REPORT.md` §5.1/§5.2, `ISOLATION_SYNTHESIS_A_B_C.md` §4 and `F7_RESUBMIT_IMPLEMENTATION_NOTE.md` §1 now carry dated supersession notes. 3/6 stays history; 6/6 stays an upper bound.
+- **NEXT ACTION (single):** Architect **accept O3 + commit, or rollback**. Open: R7 band adequacy (new), D3 erratum remainder, B4, E2-1, F control authorisation, risk split Q1, episode ledger D8.
+
+
 ## 2026-12-03 - A-P1 WINDOW STAMP FORENSICS (HARNESS ONLY) - `CODE_CHANGED: NO`
 
 - **Authority:** Lead Architect, *A-P1 - WINDOW STAMP FORENSICS (HARNESS ONLY)*. Measurement only: no `04_SRC` behaviour change, no `locked_constants` change, no constant/tier/C3/session edit, no O3 implementation.

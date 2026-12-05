@@ -203,6 +203,9 @@ class PipelineAdapter:
             "menu_expired_unplaced": 0,
             "menu_dropped_poi_retired": 0,
             "menu_dropped_hard_block": 0,
+            # O3: a hold whose episode the menu cannot locate (never expected;
+            # counted separately from a closed window so the record stays true).
+            "menu_dropped_unknown_window": 0,
             # M-3: POIs skipped because no book carries their tier.
             "poi_outside_books": 0,
         }
@@ -537,7 +540,8 @@ class PipelineAdapter:
                 # No window stamp → no bounded retry. Never invent a deadline.
                 deadline = self._menu_deadline(candidate)
                 route_key = self._route_key(candidate) or str(poi_id)
-                if deadline is not None:
+                if deadline is not None or self._menu_index_bounded(candidate):
+                    stamp = self._menu_stamp(candidate)
                     # The pending entry owns the submission: this bar's
                     # ``generate_candidates`` submits it ONCE (before the
                     # runner drains its queue), and every later bar resubmits
@@ -549,6 +553,14 @@ class PipelineAdapter:
                         "attempted": False,
                         "poi_id": str(poi_id),
                         "book_id": self._book_id(candidate),
+                        # O3: the engine's bar-index bound + its sweep identity.
+                        # While the window's last detection bar is open there is
+                        # no instant to compare — the deadline is re-derived
+                        # from the menu's own closed series on each bar.
+                        "window_end_bar_index": stamp.get(
+                            "window_end_bar_index"
+                        ),
+                        "sweep_ts": stamp.get("sweep_ts"),
                     }
                     return
             self._runner.submit_entry(candidate)
@@ -570,35 +582,80 @@ class PipelineAdapter:
         return bool(getattr(self._runner, "supports_candidate_outcomes", False))
 
     def _menu_deadline(self, candidate):
-        """Last instant the confirmation may still be submitted.
+        """The menu window end the engine stamped, or ``None`` when unknown.
 
-        Read from the candidate's own menu stamp (``window_end_ts`` — the
-        engine's window end). When the stamp cannot supply it, fall back to
-        the locked expiry over the stamped detection timeframe; when even
-        that is missing the confirmation is not retried (no invented
-        deadline).
+        O3 one clock (2026-12-03): only the engine's bar-counted bound may
+        supply this instant. When the window's last detection bar is still
+        open the stamp carries no timestamp and the answer is ``None`` — the
+        adapter then resolves the index clock per bar
+        (``_menu_resolved_deadline``) instead of inventing a wall-clock
+        deadline that ignores market closures.
+        """
+        end = self._menu_stamp(candidate).get("window_end_ts")
+        if not end:
+            return None
+        try:
+            return datetime.fromisoformat(str(end))
+        except ValueError:
+            return None
+
+    def _menu_index_bounded(self, candidate) -> bool:
+        """O3: may this confirmation be held on the menu's bar-index clock?
+
+        True only when the stamp carries the window's detection-bar index AND
+        the attached menu can translate it into a closed-bar instant. Without
+        such a menu the confirmation keeps the historical one-submit semantics
+        — no invented deadline and no unbounded hold.
         """
         stamp = self._menu_stamp(candidate)
-        end = stamp.get("window_end_ts")
-        if end:
-            try:
-                return datetime.fromisoformat(str(end))
-            except ValueError:
-                pass
-        sweep = stamp.get("sweep_ts")
-        det_name = stamp.get("detection_tf")
-        if sweep and det_name:
-            try:
-                det = Timeframe[str(det_name).upper()]
-                start = datetime.fromisoformat(str(sweep))
-            except (KeyError, ValueError):
-                return None
-            from smc.orchestration.product_menu_mtf import MENU_EXPIRY_BARS
+        if not isinstance(stamp.get("window_end_bar_index"), int):
+            return False
+        return callable(getattr(self.menu_confirmation, "window_state_for", None))
 
-            return start + timedelta(
-                minutes=(det.minutes * MENU_EXPIRY_BARS) + det.minutes
+    def _menu_resolved_deadline(self, pending) -> datetime | None:
+        """The window end for one pending, read from the menu's index clock.
+
+        A cached instant wins. Otherwise the attached menu is asked for the
+        episode's state: ``closed`` yields the close of the detection bar at
+        the window's last index (a CLOSED bar only, never an estimate) and is
+        cached on the pending; ``open`` yields ``None`` and the confirmation
+        keeps its hold. The resolved state is recorded on the pending so the
+        caller can tell "still counting" from "cannot be located".
+        """
+        cached = pending.get("deadline")
+        if cached is not None:
+            return cached
+        resolve = getattr(self.menu_confirmation, "window_state_for", None)
+        if not callable(resolve):
+            pending["window_state"] = "unknown"
+            return None
+        try:
+            state, value = resolve(
+                pending.get("poi_id"), pending.get("sweep_ts")
             )
+        except (TypeError, ValueError):
+            state, value = "unknown", None
+        pending["window_state"] = state
+        if state == "closed" and value is not None:
+            pending["deadline"] = value
+            return value
         return None
+
+    def _drop_menu_pending(self, route_key, pending, counter: str) -> None:
+        """Drop one unplaced pending, count it, and release its claims."""
+        self._menu_pending.pop(route_key, None)
+        self._menu_stats[counter] = self._menu_stats.get(counter, 0) + 1
+        poi_id = pending.get("poi_id") or route_key
+        # ONE STORY: the plan is dead unplaced — frees the claim AND the
+        # book layer's durable plan memory for this route key.
+        self.release_story(route_key)
+        if poi_id and poi_id != route_key:
+            self.release_story(poi_id)
+        # Release the claim: the menu window is closed, so the normal scan may
+        # own this POI again if it is still live.
+        if not self._pending_keys_for_poi(poi_id):
+            self._menu_claimed_pois.discard(poi_id)
+            self._routed.discard(poi_id)
 
     def _settle_menu_candidate(self, route_key, accepted: bool, reason) -> None:
         """Settle one pending menu confirmation (F7).
@@ -656,21 +713,20 @@ class PipelineAdapter:
         runner_cfg = getattr(self._runner, "config", None)
         allowed_sessions = getattr(runner_cfg, "allowed_sessions", None)
         for route_key, pending in list(self._menu_pending.items()):
-            deadline = pending.get("deadline")
+            deadline = self._menu_resolved_deadline(pending)
             poi_id = pending.get("poi_id") or route_key
+            if deadline is None and pending.get("window_state") == "unknown":
+                # The menu cannot locate this episode, so the index clock
+                # gives no answer: drop the hold instead of keeping it alive
+                # forever (counted separately from a closed window).
+                self._drop_menu_pending(
+                    route_key, pending, "menu_dropped_unknown_window"
+                )
+                continue
             if deadline is not None and now > deadline:
-                self._menu_pending.pop(route_key, None)
-                self._menu_stats["menu_expired_unplaced"] += 1
-                # ONE STORY: window closed unplaced — frees the claim AND the
-                # book layer's durable plan memory for this route key.
-                self.release_story(route_key)
-                if poi_id and poi_id != route_key:
-                    self.release_story(poi_id)
-                # Release the claim: the menu window is closed, so the normal
-                # scan may own this POI again if it is still live.
-                if not self._pending_keys_for_poi(poi_id):
-                    self._menu_claimed_pois.discard(poi_id)
-                    self._routed.discard(poi_id)
+                self._drop_menu_pending(
+                    route_key, pending, "menu_expired_unplaced"
+                )
                 continue
             # Session-boundary wakeup (Q1): skip submission when outside allowed session
             if allowed_sessions is not None and not is_allowed_session(now, allowed_sessions):

@@ -1,5 +1,13 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-03 (2) O3 ONE CLOCK IMPLEMENTED - `LOGIC_CHANGED: YES` (deadline encoding only)
+- **[x] O3 IMPLEMENT (2026-12-03, COMPLETE - `O3_STATUS: PASS`):** `06_RESEARCH/O3_ONE_CLOCK_IMPLEMENTATION_NOTE.md` + `scripts/o3_one_clock_compare.py` (fail-loud). The bar index is the only deadline authority; no wall-clock estimate anywhere in the F7 path.
+- **A:** `47 / 24 / 23 -> 47 / 29 / 26`; window expiries 5 -> 0; stamp-class 5/5 rescued (3 fills, 2 placed-unfilled). No route added or removed; C3 73 and ONE-STORY 18 unchanged.
+- **Controls:** B `3/1/1` and C `1/1/1` bit-identical (all six CSVs md5-equal each); A dual-run identical; suite **1580 passed / 7 skipped**.
+- **New open question:** R7 admitted a plan whose stop was **5.65 through** at placement (`poi-013832`, filled at 00:05) -> R7 band adequacy / staleness guard at placement.
+- **NEXT = Architect accept O3 + commit OR rollback.** Then: R7 band adequacy (new) | D3 erratum remainder | B4 | E2-1 / E Hybrid | F control run | risk split Q1 | episode ledger D8.
+
+
 ## 2026-12-03 A-P1 WINDOW STAMP FORENSICS (HARNESS ONLY) - `CODE_CHANGED: NO`
 - **[x] A-P1 FORENSICS (2026-12-03, COMPLETE - `AP1_STATUS: PASS`):** `06_RESEARCH/A_P1_WINDOW_STAMP_FORENSICS.md`. Harness-only export + analysis; no `04_SRC` edit, no constant, no O3.
 - **Diagnosis CONFIRMED from artefacts:** all three target confirmations sit inside the bar-counted F-5 window and were killed by the wall-clock deadline stamp (adapter stored the stamp verbatim; `now > deadline` already true at queue time on 5/5).

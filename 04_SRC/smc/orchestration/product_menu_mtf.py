@@ -328,9 +328,10 @@ class MenuWinner:
     route_id: str | None
     trigger: str
     candidate: object
-    # F7: last instant this confirmation may still be submitted. The menu
-    # window's end (sweep close + the locked expiry in detection bars); the
-    # adapter drops an unaccepted confirmation at this instant.
+    # F7: last instant this confirmation may still be submitted — the close
+    # of the detection bar at ``sweep_index + expiry_bars``. ``None`` while
+    # that bar has NOT closed yet: the instant is then unknown, never
+    # estimated (O3 one clock, 2026-12-03).
     window_end_ts: datetime | None = None
 
 
@@ -801,6 +802,42 @@ class ProductMenuEngine:
             return _close_ts(det[end_index])
         return None
 
+    def window_state_for(
+        self, poi_id, sweep_ts=None, *, detection_tf=None
+    ) -> tuple[str, datetime | None]:
+        """O3 one-clock query: an episode's bar-counted window state.
+
+        The bar index is the only authority. ``("closed", end_ts)`` once the
+        detection bar at ``sweep_index + expiry_bars`` has been ingested —
+        ``end_ts`` is that CLOSED bar's close, never an estimate; ``("open",
+        None)`` while it has not; ``("unknown", None)`` when no episode
+        matches. Read-only: no window is opened, consumed or expired here, and
+        no bar beyond those already ingested is consulted.
+        """
+        want = str(poi_id)
+        sweep = sweep_ts
+        if isinstance(sweep, str):
+            try:
+                sweep = datetime.fromisoformat(sweep)
+            except ValueError:
+                sweep = None
+        tf = detection_tf
+        if isinstance(tf, str):
+            try:
+                tf = Timeframe[tf.upper()]
+            except KeyError:
+                tf = None
+        for episode in reversed(self._episodes):
+            if str(episode.poi_id) != want:
+                continue
+            if sweep is not None and episode.sweep_ts != sweep:
+                continue
+            if tf is not None and episode.tier.detection_tf is not tf:
+                continue
+            end = self._window_end_ts(episode)
+            return ("closed", end) if end is not None else ("open", None)
+        return ("unknown", None)
+
     def _route_for(self, episode: MenuEpisode, ctf: Timeframe) -> TriggerRoute | None:
         """First valid route on ``ctf`` for bars not yet evaluated (F2).
 
@@ -892,15 +929,22 @@ class ProductMenuEngine:
         ``None`` when the C3 in-between gate rejects the completion — the
         episode stays ACTIVE and unconsumed (later completions may still win).
         """
+        # O3 one clock (2026-12-03): the bar-count window is the only
+        # authority for the F7 deadline. While its last detection bar is still
+        # open the instant is unknown — left ``None`` and resolved later from
+        # the engine's closed detection series (``window_state_for``). The old
+        # wall-clock projection (``sweep_close + expiry x det minutes``)
+        # ignored weekend/holiday closures and expired confirmations the index
+        # clock had not ended, so it is never written again.
         window_end = self._window_end_ts(episode)
-        if window_end is None:
-            # The window's last detection bar has not closed yet: stamp the
-            # window's nominal end (enough detection-TF bars after the sweep).
-            # F7 uses it only to bound resubmission of an unaccepted winner.
-            window_end = episode.sweep_close_ts + timedelta(
-                minutes=episode.tier.detection_tf.minutes * episode.tier.expiry_bars
-            )
-        candidate = self._candidate(episode, route, tf, window_end_ts=window_end)
+        window_end_bar = episode.sweep_index + episode.tier.expiry_bars
+        candidate = self._candidate(
+            episode,
+            route,
+            tf,
+            window_end_ts=window_end,
+            window_end_bar_index=window_end_bar,
+        )
         if candidate is None:
             # C3: not a valid in-between completion. Leave the episode ACTIVE
             # and unconsumed; the confirmation scan resumes on later bars.
@@ -988,6 +1032,7 @@ class ProductMenuEngine:
         tf: Timeframe,
         *,
         window_end_ts: datetime | None = None,
+        window_end_bar_index: int | None = None,
     ) -> object | None:
         """Frozen bridge output + menu identity stamp (never re-derived edges).
 
@@ -1057,6 +1102,11 @@ class ProductMenuEngine:
             "window_end_ts": (
                 window_end_ts.isoformat() if window_end_ts is not None else None
             ),
+            # O3: the window's own detection-bar index (sweep_index +
+            # expiry_bars). Carried so the F7 deadline can be re-derived from
+            # CLOSED bars when the timestamp above is not yet knowable; no
+            # risk, geometry or sizing decision reads it.
+            "window_end_bar_index": window_end_bar_index,
             **completion,
         }
         try:
