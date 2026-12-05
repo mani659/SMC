@@ -1,5 +1,15 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-05 (3) - RULING BATCH: B4 + E2-1 CLOSED (DOCS ONLY) - `LOGIC_CHANGED: NO`
+
+- **Authority:** Lead Architect, *RULING BATCH - B4 + E2-1 (DOCS ONLY)*, at `6aced4e` (R7-O1 committed and pushed). Nothing in `04_SRC` touched, no constant written, `locked_constants.py` diff empty, no run executed.
+- **Deliverable:** `06_RESEARCH/RULINGS_B4_E2_1.md` - dated rulings, permitted/forbidden sentences for B, E scope guard, explicit non-goals, and the remaining-open list.
+- **B4 CLOSED:** B isolation is an **engineering upper-bound proof only**; no published language may imply portfolio share, expectancy or mixed-book contribution from B's `3 / 1 / 1`; scorecards may show B funnel counts with the banner `isolation / diagnostic - not edge`. No code change, no C3 change, B5 not authorised.
+- **E2-1 CLOSED:** E remains **outside the isolation set** until an explicit **E Hybrid** (or successor) design lock is accepted **and** measured; missing E routes on the A/B/C window are **not** an E failure; no silent enable in the mixed book; the next E step is a design lock.
+- **What did NOT change:** no threshold, no gate, no expiry/session path, no zero restore; FROZEN scorecard read through the ruling (not edited); F control still unauthorised; M-PORTFOLIO untouched.
+- **Still open:** D3 erratum remainder | F control isolation (D6) | risk split (D7) | episode-ledger export (D8) | costed A diagnostic (not commissioned) | E Hybrid design | A-P2/A-P3 | mid-tier C2.
+- **NEXT ACTION (single):** Architect pick among **F control isolation | E Hybrid design | costed A diagnostic | stop**.
+
 ## 2026-12-05 (2) - R7-O1 IMPLEMENTED: THROUGH-STOP PLACE REFUSAL - `LOGIC_CHANGED: YES` (place validity only)
 
 - **Authority:** Lead Architect, *R7 O1 IMPLEMENT - THROUGH-STOP PLACE REFUSAL*, after `R7_STALE_PLAN_DESIGN.md` (O1 + O3 pin, `2b63b71`). O3 stays closed; no deadline, stamp, expiry or session path touched.

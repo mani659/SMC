@@ -1,5 +1,12 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-05 (3) RULING BATCH - B4 + E2-1 CLOSED (DOCS ONLY) - `CODE_CHANGED: NO`
+- **[x] B4 CLOSED (2026-12-05, `RULINGS_STATUS: PASS`):** `06_RESEARCH/RULINGS_B4_E2_1.md`. B isolation = **engineering upper-bound proof only**; no portfolio share / expectancy / mixed-book contribution from B's `3 / 1 / 1`; scorecards show B funnel counts with banner `isolation / diagnostic - not edge`. No code, no C3 change, B5 not authorised.
+- **[x] E2-1 CLOSED (2026-12-05):** E stays **outside the isolation set** until an explicit **E Hybrid** (or successor) design lock is accepted **and** measured; missing E routes on the A/B/C window are **not** an E failure; no silent enable in the mixed book; next E step = design lock.
+- **Held:** no threshold search, no zero restore, FROZEN scorecard unedited (read through the ruling), F control unauthorised, M-PORTFOLIO untouched, `locked_constants.py` diff empty.
+- **Open:** D3 erratum remainder | F control isolation (D6) | risk split (D7) | episode-ledger export (D8) | costed A diagnostic (not commissioned) | E Hybrid design | A-P2/A-P3 | mid-tier C2.
+- **NEXT = Architect pick:** **F control isolation | E Hybrid design | costed A diagnostic | stop.**
+
 ## 2026-12-05 (2) R7-O1 THROUGH-STOP PLACE REFUSAL IMPLEMENTED - `LOGIC_CHANGED: YES` (place validity only)
 - **[x] R7-O1 IMPLEMENT (2026-12-05, COMPLETE - `R7_IMPL_STATUS: PASS`):** `06_RESEARCH/R7_STALE_PLAN_IMPLEMENTATION_NOTE.md` + `scripts/r7_through_stop_compare.py` (fail-loud).
 - **Rule:** market through the plan's own stop (LONG `<= sl`, SHORT `>= sl`, inclusive) -> refuse and RETIRE; no band, no constant, `locked_constants.py` diff empty. Checked **before** R7 so no R9 intent is armed; re-tested per bar at the intent seam; same seams in the paper runner.

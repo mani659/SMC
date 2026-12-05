@@ -1,8 +1,19 @@
 # CHANGELOG
 
 
-**Last Updated:** 2026-12-01
+**Last Updated:** 2026-12-05
 **Rules:** Every change to the project is recorded here. Format: date, session title, what was added/changed/fixed.
+
+---
+
+### 2026-12-05 (3) - RULING BATCH: B4 WORDING + E2-1 E CHAPTER CLOSED (DOCS ONLY)
+
+- **What:** `06_RESEARCH/RULINGS_B4_E2_1.md` records two dated Architect rulings at `6aced4e` (post-R7-O1). **No code, no constant, no run**; `locked_constants.py` diff empty.
+- **B4 CLOSED:** B isolation is an **engineering upper-bound proof only**. Published language must not imply portfolio share, expectancy or mixed-book contribution from B's 3 routes / 1 fill; scorecards may show the B funnel counts only with the banner `isolation / diagnostic - not edge`. The FROZEN scorecard is read through the ruling, not edited; B5 stays unauthorised.
+- **E2-1 CLOSED:** E stays **outside the isolation set** until an explicit **E Hybrid** (or successor) design lock is accepted **and** measured. Missing E routes on the A/B/C window are **not** a failure of E; no silent enable in the mixed book; next E work is a design lock first.
+- **Non-goals held:** no threshold search, no B5, no E design content, no scorecard rewrite, no F control authorisation, no M-PORTFOLIO, no edge/PF/expectancy claim, no cross-tag ranking.
+- **Still open:** D3 erratum remainder, F control isolation (D6, unauthorised), risk split (D7), episode-ledger export (D8), costed A diagnostic (not commissioned), E Hybrid design, A-P2/A-P3 and mid-tier C2.
+- **NEXT:** Architect pick among **F control isolation | E Hybrid design | costed A diagnostic | stop**.
 
 ---
 
