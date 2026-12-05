@@ -1,5 +1,19 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-05 (2) - R7-O1 IMPLEMENTED: THROUGH-STOP PLACE REFUSAL - `LOGIC_CHANGED: YES` (place validity only)
+
+- **Authority:** Lead Architect, *R7 O1 IMPLEMENT - THROUGH-STOP PLACE REFUSAL*, after `R7_STALE_PLAN_DESIGN.md` (O1 + O3 pin, `2b63b71`). O3 stays closed; no deadline, stamp, expiry or session path touched.
+- **Rule:** at placement, LONG `market <= sl` / SHORT `market >= sl` (inclusive) -> **REFUSE AND RETIRE**. The threshold is the plan's own stop: no band, no tolerance, no new constant; `locked_constants.py` diff empty.
+- **Code:** `plan_stop_valid` + `SKIP_PLACE_THROUGH_STOP` in `fill_regime_policy.py` (`:168`, `:75`); immediate seam **before** R7 in `backtest/runner.py` (`:552-565`) so no intent is armed; per-bar re-test at the intent seam (`:681-685`); same two seams in `paper/runner.py` (`:1024`, `:712`). Retire is real: the adapter treats the reason as a **hard block** (pending evicted, claim released).
+- **Ordering matters:** R7's refusal arms an R9 intent whose limit-touch test is already true beyond the limit — validity is therefore tested FIRST, otherwise the stale plan would place one bar later.
+- **A before -> after (6m, dual run):** `47 / 29 / 26 -> 47 / 28 / 25`; routes 47, C3 73, ONE-STORY 18, completions 120 all unchanged; no route added/removed; **no collateral fate change**; `menu_dropped_hard_block 0 -> 1`; expiries stay 0.
+- **`poi-013832` REFUSED** (`blocked_skip_place_through_stop`): not placed, not filled, no intent. The other four O3 rescues are unaffected (`poi-013339` 0.02 inside its stop, `poi-011682` favourable, `poi-001020` / `poi-002374` valid side).
+- **Controls (hard gate):** B `3/1/1` and C `1/1/1` **bit-identical** to their post-O3 baselines (zero summary diffs, all six CSVs md5-equal each). `R7_THROUGH_STOP_ALL_PASS=True`.
+- **Determinism / suite:** A run1 == run2 (summaries + 4 CSVs identical); **1594 passed / 7 skipped** (+13 new pins, +1 R7 contract pin).
+- **Accounting note:** the claim identity is now `submitted = accepted + expired + hard-block retire + unknown + poi retired` (29 = 28 + 0 + 1 + 0 + 0); O3's two-bucket form was only correct while the A book had no hard blocks.
+- **Residuals:** paper path changed but not measured this round (unit/seam tests only); intent-seam semantics are "skip the bar" (the R8 clock still ends the intent); no target-side symmetry; no outcome/PF/expectancy claim.
+- **NEXT ACTION (single):** Architect **accept R7-O1 + commit, or rollback**. Then the queue: D3 erratum remainder | B4 | E2-1 / E Hybrid | F control run | risk split Q1 | episode ledger D8.
+
 ## 2026-12-05 - R7 STALE-PLAN DESIGN LOCK (DOCS ONLY) - `LOGIC_CHANGED: NO`
 
 - **Authority:** Lead Architect, *R7 STALE-PLAN DESIGN LOCK - DOCS ONLY*, after the O3 hazard measurement (`poi-013832` placed 5.65 through its stop). No `04_SRC` edit, no constant written, `locked_constants.py` diff empty.

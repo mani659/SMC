@@ -14,6 +14,16 @@ runner/order book and the paper runner — no copy-paste policy.
   in spirit to ``smc.triggers.base_trigger.entry_within_zone`` (same
   frozen multiplier, same inclusive bounds) — R7 re-checks the placement
   pipeline, it does not widen or re-implement the gate.
+* **R7-O1 — place validity (through-stop refusal).** Separate from R7 and
+  answering a different question: has the plan's OWN stop already been
+  traded through by the placement-bar market reference? LONG is invalid at
+  ``market <= sl``, SHORT at ``market >= sl`` (inclusive — the level itself
+  counts as reached, matching the fill model's inclusive touch). A plan
+  whose invalidation level is behind the market is a dead thesis: the
+  placement is refused and RETIRED, never deferred — an R9 intent would
+  re-offer the same stale plan one bar later, because R9's limit-touch path
+  is already satisfied when the market sits beyond the limit. The threshold
+  is the plan's own stop (no band, no tolerance, no locked constant).
 * **R8 — HTF-aware resting bars.** Pending-limit lifetime in runner bars
   (§23 ``bars_open`` convention: the placement bar counts as the first
   open bar): H1-detected POIs rest 36 bars, H4/M8/D1-detected 48 bars,
@@ -47,9 +57,10 @@ from smc.config.timeframe import Timeframe
 from smc.triggers.trigger_expiry import poi_give_up_bars
 from smc.validation.state_machine import expiry_bars_for
 
-__all__ = ["zone_place_allowed", "rest_bars_for", "give_up_backstop_bars",
-           "market_reentered_zone", "R8_REST_BARS_H1", "R8_REST_BARS_HTF",
-           "SKIP_PLACE_FAR_FROM_ZONE", "INTENT_EXPIRED_NO_REENTRY"]
+__all__ = ["zone_place_allowed", "plan_stop_valid", "rest_bars_for",
+           "give_up_backstop_bars", "market_reentered_zone",
+           "R8_REST_BARS_H1", "R8_REST_BARS_HTF", "SKIP_PLACE_FAR_FROM_ZONE",
+           "SKIP_PLACE_THROUGH_STOP", "INTENT_EXPIRED_NO_REENTRY"]
 
 # R8 table (runner-bar units, §23 bars_open convention).
 R8_REST_BARS_H1 = 36
@@ -57,6 +68,11 @@ R8_REST_BARS_HTF = 48  # H4 / M8 / D1
 
 # Machine-readable skip reason for the R7 guard (blocked/skip logs).
 SKIP_PLACE_FAR_FROM_ZONE = "skip_place_far_from_zone"
+
+# Machine-readable skip reason for the R7-O1 place-validity rule. A hard
+# (non-session) reason: the adapter retires the confirmation, so the route is
+# never resubmitted and no R9 intent is armed.
+SKIP_PLACE_THROUGH_STOP = "skip_place_through_stop"
 
 # Machine-readable terminal event for an R9 place-intent whose clock ran
 # out with no re-entry (no order was ever placed; one-shot never consumed).
@@ -147,6 +163,53 @@ def zone_place_allowed(direction, zone_low, zone_high, price, atr) -> bool:
         return True  # degenerate ATR -> R7 dormant (matches gate's v25 note)
     tol = ZONE_REFINEMENT_ATR * atr_value
     return bottom - tol <= entry <= top + tol
+
+
+def plan_stop_valid(direction, sl_price, price) -> bool:
+    """R7-O1: True when the plan's stop has NOT already been traded through.
+
+    ``price`` is the placement-bar market reference (the same ``bar.close``
+    R7 reads) and ``sl_price`` is the plan's own invalidation level — a
+    frozen per-plan value, so this rule introduces no band, tolerance or
+    locked constant.
+
+    Direction-aware and **inclusive**: LONG is invalid at ``price <= sl``,
+    SHORT at ``price >= sl``. A market exactly at the stop has reached the
+    invalidation level; the fill model's touch rule is inclusive for the
+    same reason.
+
+    Fail-closed: an unlocatable stop or price (``None``/NaN/inf) or an
+    unknown direction refuses the placement — unverifiable validity is
+    never silently allowed. Callers must treat ``False`` as REFUSE AND
+    RETIRE (no R9 intent): deferring a stale plan re-offers it one bar
+    later, since R9's limit-touch path is already satisfied.
+
+    This is NOT ``zone_place_allowed`` and does not widen or replace it:
+    R7 asks "is the market still near the routed zone?" (composition); this
+    asks "has this plan's own invalidation level already been breached?"
+    (validity). R7's ``direction`` argument stays unused for the zone test.
+    """
+    from smc.core.enums import Direction as _Direction
+
+    if sl_price is None or price is None:
+        return False
+    try:
+        sl = float(sl_price)
+        market = float(price)
+    except (TypeError, ValueError):
+        return False
+    if not (math.isfinite(sl) and math.isfinite(market)):
+        return False
+    try:
+        side = (direction if isinstance(direction, _Direction)
+                else _Direction(direction))
+    except (TypeError, ValueError):
+        return False  # unknown side -> cannot verify -> refuse
+    if side is _Direction.LONG:
+        return market > sl
+    if side is _Direction.SHORT:
+        return market < sl
+    return False  # fail closed on any other side
 
 
 def rest_bars_for(detection_tf, is_m8: bool = False,

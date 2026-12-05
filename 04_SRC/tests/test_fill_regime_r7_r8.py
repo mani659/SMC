@@ -45,6 +45,7 @@ from smc.risk.fill_regime_policy import (
     R8_REST_BARS_HTF,
     SKIP_PLACE_FAR_FROM_ZONE,
     give_up_backstop_bars,
+    plan_stop_valid,
     rest_bars_for,
     zone_place_allowed,
 )
@@ -111,6 +112,19 @@ def test_r7_unlocatable_zone_fails_closed():
     assert zone_place_allowed(Direction.LONG, 101.0, 99.0, 100.0, 2.0) is False
     assert zone_place_allowed(Direction.LONG, float("nan"), 101.0, 100.0, 2.0) is False
     assert zone_place_allowed(Direction.LONG, 99.0, 101.0, float("inf"), 2.0) is False
+
+
+def test_r7_is_composition_only_and_never_tests_the_stop():
+    # CONTRACT PIN (2026-12-05, R7_STALE_PLAN_DESIGN.md O3): R7 asks "is the
+    # market still near the routed zone?", never "is this plan still valid?".
+    # A market INSIDE the band whose price is already through the plan's own
+    # stop is ADMITTED here (the poi-013832 case) and refused by the separate
+    # validity rule (see test_r7_through_stop.py). Do not "fix" R7 for it.
+    assert zone_place_allowed(Direction.SHORT, 99.0, 101.0, 100.0, 2.0) is True
+    assert plan_stop_valid(Direction.SHORT, 98.0, 100.0) is False
+    # R7's direction argument stays UNUSED for the zone test (same verdict).
+    assert (zone_place_allowed(Direction.SHORT, 99.0, 101.0, 100.0, 2.0)
+            == zone_place_allowed(Direction.LONG, 99.0, 101.0, 100.0, 2.0))
 
 
 # ---------------------------------------------------------------------- #

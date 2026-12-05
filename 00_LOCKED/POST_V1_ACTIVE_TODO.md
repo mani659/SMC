@@ -1,5 +1,14 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-05 (2) R7-O1 THROUGH-STOP PLACE REFUSAL IMPLEMENTED - `LOGIC_CHANGED: YES` (place validity only)
+- **[x] R7-O1 IMPLEMENT (2026-12-05, COMPLETE - `R7_IMPL_STATUS: PASS`):** `06_RESEARCH/R7_STALE_PLAN_IMPLEMENTATION_NOTE.md` + `scripts/r7_through_stop_compare.py` (fail-loud).
+- **Rule:** market through the plan's own stop (LONG `<= sl`, SHORT `>= sl`, inclusive) -> refuse and RETIRE; no band, no constant, `locked_constants.py` diff empty. Checked **before** R7 so no R9 intent is armed; re-tested per bar at the intent seam; same seams in the paper runner.
+- **A:** `47 / 29 / 26 -> 47 / 28 / 25`; routes/C3/ONE-STORY/completions unchanged; hard-block retire 0 -> 1; expiries stay 0; no collateral fate change. `poi-013832` refused (not placed, not filled); other four O3 rescues intact.
+- **Controls:** B `3/1/1`, C `1/1/1` bit-identical (all six CSVs md5-equal each); A dual-run identical; suite **1594 passed / 7 skipped**.
+- **Bookkeeping:** claim identity extended to name the hard-block bucket (29 = 28 + 0 + 1 + 0 + 0) in the comparator only.
+- **Open:** paper path changed but not measured; intent-seam is skip-the-bar; no target-side symmetry; no expectancy claim.
+- **NEXT = Architect accept R7-O1 + commit OR rollback.** Then: D3 erratum remainder | B4 | E2-1 / E Hybrid | F control run | risk split Q1 | episode ledger D8.
+
 ## 2026-12-05 R7 STALE-PLAN DESIGN LOCK (DOCS ONLY) - `CODE_CHANGED: NO`
 - **[x] R7 DESIGN LOCK (2026-12-05, COMPLETE - `R7_DESIGN_STATUS: PASS`):** `06_RESEARCH/R7_STALE_PLAN_DESIGN.md` - O0/O1/O2/O3 menu, lookahead + spray analysis, recommended option, acceptance tests, O3-closed statement.
 - **Finding:** R7 is composition-only (market vs zone band) and ignores the plan's stop; risk sizes on `abs(entry - sl)`; violation cancellation reaches resting orders only, so an arriving stale plan is placed. `poi-013832` = 5.65 through a 10.14 SL (55.7 % past stop, 155.7 % adverse from entry), admitted and filled at 00:05.

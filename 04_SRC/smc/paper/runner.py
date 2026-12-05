@@ -78,7 +78,9 @@ from smc.triggers.trigger_expiry import poi_give_up_bars
 from smc.validation.state_machine import expiry_bars_for
 from smc.risk.fill_regime_policy import (
     SKIP_PLACE_FAR_FROM_ZONE,
+    SKIP_PLACE_THROUGH_STOP,
     market_reentered_zone,
+    plan_stop_valid,
     rest_bars_for,
     zone_place_allowed,
 )
@@ -703,6 +705,13 @@ class PaperRunner:
             if remaining < 3:
                 continue  # born-expired placement is never fabricated
             candidate = intent.candidate
+            # R7-O1 (2026-12-05): re-test validity every bar before an
+            # intent earns a placement; the R8 clock still governs its
+            # life, so a failing bar does not place and the intent
+            # expires normally (never silently, never fabricated).
+            if not plan_stop_valid(candidate.direction, candidate.sl_price,
+                                   bar.close):
+                continue
             if not market_reentered_zone(
                     candidate.direction, candidate.zone_low,
                     candidate.zone_high, candidate.entry_price,
@@ -1006,6 +1015,38 @@ class PaperRunner:
             # F3 sizing KPI at the accepted-size choke point (dry-run,
             # deferred intent and real placement all carry this volume).
             self._record_sizing(now, bar_index, candidate, decision)
+            # R7-O1 place validity (2026-12-05): the plan's own stop is
+            # already behind the market -> dead thesis. REFUSE AND RETIRE:
+            # a hard (non-session) reason evicts the pending confirmation,
+            # so the route is never resubmitted and no R9 intent is armed
+            # (deferral would re-offer the stale plan one bar later, since
+            # R9's limit-touch path is already satisfied out there).
+            if not plan_stop_valid(candidate.direction, candidate.sl_price,
+                                   bar.close):
+                blocked += 1
+                self._block_reasons[SKIP_PLACE_THROUGH_STOP] = (
+                    self._block_reasons.get(SKIP_PLACE_THROUGH_STOP, 0) + 1)
+                self._block_log.append({
+                    "poi_id": candidate.poi_id,
+                    "route_id": candidate.route_id,
+                    "reason": SKIP_PLACE_THROUGH_STOP,
+                    "tier": _menu_join_keys(candidate).get("tier"),
+                    "bar_index": bar_index,
+                })
+                if len(self._block_log) > _BLOCK_LOG_LIMIT:
+                    del self._block_log[:-_BLOCK_LOG_LIMIT]
+                self.kpi.record(
+                    "place_skip", at=now,
+                    reason=SKIP_PLACE_THROUGH_STOP,
+                    poi_id=candidate.poi_id,
+                    route_id=candidate.route_id,
+                    bar_index=bar_index,
+                    **_menu_join_keys(candidate),
+                )
+                self._notify_candidate_outcome(
+                    candidate, accepted=False, reason=SKIP_PLACE_THROUGH_STOP
+                )
+                continue  # nothing placed, nothing consumed (I2 parity)
             # R7 fill-regime place guard (same shared policy as the
             # backtest runner): the MARKET reference (this bar's close)
             # having left the POI zone beyond the EXISTING FR-3 band means

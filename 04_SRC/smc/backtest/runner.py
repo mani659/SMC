@@ -51,7 +51,9 @@ from smc.core.candle import Candle
 from smc.core.enums import Direction
 from smc.risk.fill_regime_policy import (
     SKIP_PLACE_FAR_FROM_ZONE,
+    SKIP_PLACE_THROUGH_STOP,
     market_reentered_zone,
+    plan_stop_valid,
     rest_bars_for,
     zone_place_allowed,
 )
@@ -540,6 +542,26 @@ class BacktestRunner(BarHandler):
                     candidate, accepted=False, reason=decision.blocked_by or "unknown"
                 )
                 continue
+            # R7-O1 place validity (2026-12-05): a plan whose own stop has
+            # already been traded through is a dead thesis — REFUSE AND
+            # RETIRE. No R9 intent is armed, because deferral would simply
+            # re-offer the stale plan one bar later (R9's limit-touch path is
+            # already satisfied when the market sits beyond the limit). The
+            # adapter sees a hard-block reason, so the pending confirmation is
+            # evicted and the route is never resubmitted.
+            if not plan_stop_valid(
+                    candidate.direction, candidate.sl_price,
+                    getattr(bar, "close", None)):
+                self.blocked_log.append(
+                    BlockedEntry(bar_index=bar_index, now=now,
+                                 blocked_by=SKIP_PLACE_THROUGH_STOP,
+                                 poi_id=candidate.poi_id, trigger=candidate.trigger,
+                                 route_id=candidate.route_id)
+                )
+                self._notify_candidate_outcome(
+                    candidate, accepted=False, reason=SKIP_PLACE_THROUGH_STOP
+                )
+                continue
             # R7 fill-regime place guard: a risk-accepted candidate whose
             # MARKET reference (this bar's close) has left the POI zone
             # beyond the EXISTING FR-3 band is NOT placed — the limit is
@@ -650,6 +672,16 @@ class BacktestRunner(BarHandler):
             if remaining < 3:
                 continue  # born-expired placement is never fabricated
             candidate = intent.candidate
+            # R7-O1 (2026-12-05): a live intent does not earn a placement
+            # while the plan's own stop is behind the market. The check is
+            # re-tested every bar (it is validity, not a one-time verdict);
+            # the R8 clock keeps governing the intent's life, so a bar that
+            # fails here simply does not place and the intent expires
+            # normally — never silently, and never fabricated.
+            if not plan_stop_valid(
+                    candidate.direction, candidate.sl_price,
+                    getattr(bar, "close", None)):
+                continue
             if not market_reentered_zone(
                     candidate.direction, candidate.zone_low,
                     candidate.zone_high, candidate.entry_price,

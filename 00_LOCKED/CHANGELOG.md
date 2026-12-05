@@ -6,6 +6,19 @@
 
 ---
 
+### 2026-12-05 (2) - R7-O1 IMPLEMENTED: THROUGH-STOP PLACE REFUSAL
+
+- **What:** at placement a plan whose own stop has already been traded through is refused and retired: `plan_stop_valid(direction, sl_price, price)` in `smc/risk/fill_regime_policy.py` (`:168`), reason `skip_place_through_stop` (`:75`), wired at the immediate seam **before** R7 (`backtest/runner.py:552-565`) and re-tested per bar at the intent seam (`:681-685`), plus the same two seams in `paper/runner.py` (`:1024`, `:712`).
+- **Why:** O3's measured hazard - `poi-013832` was placed with market 4094.638 against a 4088.991 stop (5.65 through) because R7 is a composition guard and risk sizes on `abs(entry - sl)`. Ordering the validity test first is what stops an R9 intent from re-placing the same stale plan one bar later (the limit-touch path is already satisfied beyond the limit).
+- **Inclusive boundary:** LONG `market <= sl`, SHORT `market >= sl`; fail closed on `None`/NaN/inf stop or price and on an unknown direction. The threshold is the plan's own stop - **no band, no tolerance, no new constant**; `locked_constants.py` diff empty.
+- **A (6m, dual run):** `47 / 29 / 26 -> 47 / 28 / 25`; routes 47, C3 73, ONE-STORY 18, completions 120 unchanged; no route added or removed; no collateral fate change; `menu_dropped_hard_block 0 -> 1`; expiries stay 0. `poi-013832` **refused**; the other four O3 rescues unaffected.
+- **Controls (hard gate):** B `3/1/1` and C `1/1/1` bit-identical (zero summary diffs, all six CSVs md5-equal each). A dual-run identical. Suite **1594 passed / 7 skipped** (+13 new + 1 R7 contract pin).
+- **R7 unchanged, O3 closed:** `zone_place_allowed` keeps its composition contract (contract pinned by a test, including that `direction` stays unused); `MENU_EXPIRY_BARS` stays 20 and no stamp/expiry/session path was touched. Claim identity in the comparator now names the hard-block bucket (29 = 28 + 0 + 1 + 0 + 0).
+- **Limits:** paper path changed but not measured beyond unit/seam tests; intent seam is skip-the-bar (R8 clock still ends intents); no target-side symmetry; no outcome/PF/expectancy claim.
+- **NEXT:** Architect accept R7-O1 + commit, or rollback.
+
+---
+
 ### 2026-12-05 - R7 STALE-PLAN DESIGN LOCK (DOCS ONLY)
 
 - **What:** `06_RESEARCH/R7_STALE_PLAN_DESIGN.md` - a ruling menu for whether placement must refuse a plan already invalid against current market (the O3 hazard `poi-013832`). `LOGIC_CHANGED: NO`; no `04_SRC` file edited, no constant written, `locked_constants.py` diff empty.
