@@ -6,6 +6,19 @@
 
 ---
 
+### 2026-12-05 (4) - E HYBRID DESIGN LOCK (DOCS ONLY): E1 RESEARCH-ONLY BOOK RECOMMENDED
+
+- **What:** `06_RESEARCH/E_HYBRID_DESIGN.md` is the E Hybrid design lock required by the E2-1 ruling ("design lock first"). **No code, no constant, no run**; `locked_constants.py` diff empty.
+- **Hybrid defined:** the HTF (D1) POI owns the trade and E is only its confirmation on H1 inside the sweep episode - not pure-E spray, where every RSI-divergent double top is a signal and the zone is decoration.
+- **Preconditions and rules:** D1 POI armed, R2 sweep opens the one-shot episode, `bar >= from_bar`, `bar >= knowable_at`; rules H1-H10 restate E2-1 (no pre-anchor attachment), E1A (no retro-acceptance), the 15-bar expiry from `completion_index`, C3, EQH 4.5, RSI 14, the 0.5xATR band, and unchanged entry/stop geometry.
+- **O3 / R7-O1 protected:** the 20-bar episode window remains the only clock authority (no estimated `window_end_ts`, no trigger-specific deadline), and `plan_stop_valid` / `SKIP_PLACE_THROUGH_STOP` stay hard for E with no tolerance, no exception, no session hold.
+- **Options:** **E0** stay dark | **E1 research-only parallel book (RECOMMENDED)** | **E2 gated product enable (later decision only)**. Success is mechanism (determinism, funnel arithmetic, zero pre-anchor completions, named first-zero gate, no widened rule), never PF/expectancy/fills.
+- **Ship path unchanged:** Trigger F / book A remains primary; B and C are not rescued; no mixed-book enable; M-PORTFOLIO and F control stay unauthorised.
+- **Non-goals held:** no B/C rescue, no volume invention for D, no threshold search, no O3/R7 softening, no D7/D8 pre-emption, no edge claim.
+- **NEXT = Architect accept E0 | E1 | E2 (recommended E1).** Nothing implemented by this note.
+
+---
+
 ### 2026-12-05 (3) - RULING BATCH: B4 WORDING + E2-1 E CHAPTER CLOSED (DOCS ONLY)
 
 - **What:** `06_RESEARCH/RULINGS_B4_E2_1.md` records two dated Architect rulings at `6aced4e` (post-R7-O1). **No code, no constant, no run**; `locked_constants.py` diff empty.

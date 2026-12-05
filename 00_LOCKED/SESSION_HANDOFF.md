@@ -1,5 +1,16 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-05 (4) - E HYBRID DESIGN LOCK (DOCS ONLY) - `LOGIC_CHANGED: NO`
+
+- **Authority:** Lead Architect, *E HYBRID DESIGN LOCK - DOCS ONLY* (precondition fixed by E2-1 at `362ab7e`). No `04_SRC` file touched, no constant written, `locked_constants.py` diff empty, no run executed.
+- **Deliverable:** `06_RESEARCH/E_HYBRID_DESIGN.md` - Hybrid definition, preconditions (TF roles / POI ownership / arming chain), normative rules H1-H10, O3 + R7-O1 interaction, options E0/E1/E2, measurement plan, ship-path statement, non-goals, open questions.
+- **Hybrid = HTF POI owns the trade, E only confirms it.** D1 POI armed -> R2 sweep opens the one-shot episode -> E evaluated only at/after `from_bar` and at/after `knowable_at`, on H1 at the swept zone. Pure-E spray (pattern as thesis, zone as decoration) is explicitly rejected.
+- **`RECOMMENDED: E1` — research-only parallel book** (tag-owned `ProductMenuEngine(tiers=...)` instance, M-RESEARCH). No `PRODUCT_MENU_TIERS` edit, no mixed-book enable, no silent admission. E0 is the fallback; E2 (gated product enable) requires E1 PASS + D7 + D8 + explicit authorisation.
+- **Success is mechanism, not performance:** dual-run determinism, funnel arithmetic, machine-asserted zero pre-anchor completions, signal instrumentation (`peak1/peak2/knowable_at`, C3, refusal token), a named first-zero gate, empty constant diff, O3/R7-O1 identical to F. No fill target, no PF/expectancy/edge.
+- **Protected:** O3 bar-index window (no estimated `window_end_ts`), R7-O1 through-stop hard refusal (no tolerance/exception/session hold), C3, ONE-STORY, EQH 4.5, RSI 14, 0.5xATR, `TRIGGER_E_EXPIRY = 15`, `N = 5`, `MENU_EXPIRY_BARS = 20`.
+- **Ship path unchanged:** Trigger F / book A primary; B/C not rescued (B4 + E2-1 stay closed); M-PORTFOLIO, F control and risk split (D7) untouched.
+- **NEXT = Architect accept E0 | E1 | E2 (recommended E1).** Nothing implemented; nothing committed by this note.
+
 ## 2026-12-05 (3) - RULING BATCH: B4 + E2-1 CLOSED (DOCS ONLY) - `LOGIC_CHANGED: NO`
 
 - **Authority:** Lead Architect, *RULING BATCH - B4 + E2-1 (DOCS ONLY)*, at `6aced4e` (R7-O1 committed and pushed). Nothing in `04_SRC` touched, no constant written, `locked_constants.py` diff empty, no run executed.

@@ -1,5 +1,13 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-05 (4) E HYBRID DESIGN LOCK - `CODE_CHANGED: NO`
+- **[x] E Hybrid design lock authored (2026-12-05, `E_HYBRID_DESIGN_STATUS: PASS`):** `06_RESEARCH/E_HYBRID_DESIGN.md`. Hybrid = HTF (D1) POI owns the trade, E confirms on H1 inside the sweep episode; D1 POI armed -> R2 sweep -> `bar >= from_bar` -> `bar >= knowable_at`. Pure-E spray rejected. No code, no constant, no run.
+- **[ ] Architect accept option - RECOMMENDED `E1` (research-only parallel book, tag-owned M-RESEARCH).** E0 = stay dark (fallback). E2 = gated product enable, later only: needs E1 PASS + D7 risk split + D8 episode ledger + explicit authorisation. No mixed-book enable in any step.
+- **Measurement plan pre-registered:** W1 = frozen 6m (2025-06-01 -> 2025-11-30, warm-up 2025-05-01); W2 = data-only reachability span declared before the run and not overlapping W1. Success = mechanism (determinism, funnel arithmetic, zero pre-anchor completions, instrumentation, named first-zero gate, empty constant diff, O3/R7-O1 parity) - never PF/expectancy/fills.
+- **Held:** no B/C rescue, no volume invention for D, no threshold search, no O3/R7-O1 softening, no D7/D8 pre-emption, no edge claim, FROZEN scorecard unedited, F control and M-PORTFOLIO unauthorised, `locked_constants.py` diff empty. Trigger F / book A remains the primary ship path.
+- **Open:** D3 erratum remainder | F control isolation (D6) | risk split (D7) | episode-ledger export (D8) | costed A diagnostic | **E Hybrid option acceptance** | A-P2/A-P3 | mid-tier C2.
+- **NEXT = Architect accept E0 | E1 | E2 (recommended E1) | implement only if E1/E2 accepted.**
+
 ## 2026-12-05 (3) RULING BATCH - B4 + E2-1 CLOSED (DOCS ONLY) - `CODE_CHANGED: NO`
 - **[x] B4 CLOSED (2026-12-05, `RULINGS_STATUS: PASS`):** `06_RESEARCH/RULINGS_B4_E2_1.md`. B isolation = **engineering upper-bound proof only**; no portfolio share / expectancy / mixed-book contribution from B's `3 / 1 / 1`; scorecards show B funnel counts with banner `isolation / diagnostic - not edge`. No code, no C3 change, B5 not authorised.
 - **[x] E2-1 CLOSED (2026-12-05):** E stays **outside the isolation set** until an explicit **E Hybrid** (or successor) design lock is accepted **and** measured; missing E routes on the A/B/C window are **not** an E failure; no silent enable in the mixed book; next E step = design lock.
