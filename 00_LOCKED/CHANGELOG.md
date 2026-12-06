@@ -1,8 +1,23 @@
 # CHANGELOG
 
 
-**Last Updated:** 2026-12-05
+**Last Updated:** 2026-12-06
 **Rules:** Every change to the project is recorded here. Format: date, session title, what was added/changed/fixed.
+
+---
+
+### 2026-12-06 - E1 IMPLEMENTED: E-OWNED PARALLEL BOOK (RESEARCH ONLY) - E ROUTES 0/0/0
+
+- **What:** E1 of `E_HYBRID_DESIGN.md` is built and measured on W1. Three new files, **no existing file edited** (`git diff` empty; `locked_constants.py` diff empty): `04_SRC/smc/orchestration/research_books.py` (tag-owned tier injection + `HybridBookAudit` + funnel arithmetic), `06_RESEARCH/scripts/e1_parallel_book.py` (the harness), `06_RESEARCH/scripts/e1_compare_runs.py` (dual-run comparator), plus `04_SRC/tests/test_e1_parallel_book.py` (19 tests).
+- **Book construction:** `ProductMenuEngine(tiers=e_research_tiers())` - instance injection, never a global edit. DAY = E only; H4/H1/M15 narrowed to empty (they never admitted E). `PRODUCT_MENU_TIERS`, `_DAY_TRIGGERS`, `_TIER_ADF` untouched; `product_default_unchanged()` asserted at runtime in both runs (`PRODUCT_DEFAULT_E: NO`).
+- **Hybrid preconditions enforced/asserted:** D1 POI armed -> R2 sweep opens the one-shot episode -> `peak2 >= from_bar` -> `completion >= knowable_at` (E1A). `HybridBookAudit.assert_no_pre_anchor()` runs before any artefact is written; **PRE_ANCHOR_COMPLETIONS: 0**.
+- **W1 (frozen 6m, dual run):** 35,725 M5 bars, 249 batches, 0 batch/menu errors, 286 armed POIs, 652 episodes (41 DAY), **14,161 E evaluations - identical to the recorded `branch_e_closeout_6m`**, funnel **41 / 14,161 / 0 / 0 / 0 / 0** (detections / eligible / completions / routes / places / fills). **`E_ROUTES_PLACES_FILLS: 0/0/0`.**
+- **First-zero gate named (M5):** the gate-attribution superset (same W1, `from_bar = 0`, 285,984 bar x POI checks) passes EQH 352 of 111,056 equal-or-higher second highs, reaches the zone/RSI at 66, and completes **3** neckline breaks at a knowable bar; the anchored book records **0**. The killing gate is therefore **episode chronology (E2-1 anchor)**, not trigger geometry; the dominant geometric filter upstream is the frozen §2 EQH 4.5-pip tolerance.
+- **Mechanism (M1-M7):** dual run deterministic - identical funnel, counts, episode ledger, M7 block and **all 7 artefact SHA-256**; funnel identities asserted; two clocks kept separate (`MENU_EXPIRY_BARS = 20` vs `TRIGGER_E_EXPIRY = 15`); `estimated_deadlines: 0`; no rule widened.
+- **Honest boundary:** M3/M7 are vacuously exercised in-window (0 completions, 0 routes, so `through_stop_refusals: 0` means *nothing reached the seam*); their parity is pinned by unit/integration tests, not by this window. A/B/C controls **N/A** - no shared code changed, so their funnels are bit-identical by construction and no control run was needed. W2 not run (needs pre-registration).
+- **Suite:** **1613 passed / 7 skipped** (+19 new).
+- **Claim:** `0/0/0` in W1 is **"no material in window"**, not "E fails" and not a licence to widen anything. F/book A remains the ship path; E stays a research book until a separate gated-enable ruling (E2: E1 PASS + D7 + D8 + authorisation).
+- **NEXT:** Architect accept E1 + commit, or rollback.
 
 ---
 

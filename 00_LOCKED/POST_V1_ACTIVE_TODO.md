@@ -1,5 +1,17 @@
 # POST-V1 ACTIVE TODO
 
+## 2026-12-06 E1 IMPLEMENTED - E-OWNED PARALLEL BOOK (RESEARCH ONLY) - `CODE_CHANGED: YES (new research files only)`
+
+- **[x] E1 IMPLEMENT (2026-12-06, COMPLETE - `E1_IMPL_STATUS: PASS`):** `06_RESEARCH/E1_PARALLEL_BOOK_IMPLEMENTATION_NOTE.md` + `04_SRC/smc/orchestration/research_books.py` + `06_RESEARCH/scripts/e1_parallel_book.py` + `e1_compare_runs.py` + `04_SRC/tests/test_e1_parallel_book.py`. No existing file edited; `locked_constants.py` diff empty.
+- **Book:** `ProductMenuEngine(tiers=e_research_tiers())` - DAY = E only, H4/H1/M15 empty; `PRODUCT_MENU_TIERS` / `_DAY_TRIGGERS` / `_TIER_ADF` untouched; `PRODUCT_DEFAULT_E: NO` asserted at runtime.
+- **W1 (frozen 6m, dual run):** 35,725 M5 bars, 249 batches, 0 errors, 286 armed POIs, 41 DAY episodes, 14,161 E evaluations, funnel `41 / 14,161 / 0 / 0 / 0 / 0`, first zero = `completions`, `PRE_ANCHOR_COMPLETIONS: 0`, `E_ROUTES_PLACES_FILLS: 0/0/0`.
+- **Gate named (M5):** anchor-released superset completes 3 (EQH 352 / 111,056; zone+RSI 66) vs 0 in the anchored book => gate = **episode chronology (E2-1)**. EQH 4.5 pips is the dominant geometric filter, recorded not changed.
+- **Mechanism:** deterministic dual run (7/7 artefact SHA equal); funnel identities asserted; two clocks 20 vs 15; `estimated_deadlines: 0`. **Suite 1613 passed / 7 skipped** (+19).
+- **Honest residuals:** M3/M7 structurally enforced but vacuously exercised (0 completions, 0 routes); A/B/C controls **N/A** (no shared code changed); W2 not run; `0/0/0` = "no material in window", never "E fails".
+- **[ ] Architect decision - accept E1 + commit, or rollback.** E2 (gated product enable) still needs E1 PASS + D7 + D8 + explicit authorisation; F / book A remains the ship path.
+- **Open:** D3 erratum remainder | F control isolation (D6) | risk split (D7) | episode-ledger export (D8) | costed A diagnostic | **E1 accept/commit** | E2 decision | A-P2/A-P3 | mid-tier C2.
+- **NEXT = Architect accept E1 + commit OR rollback.**
+
 ## 2026-12-05 (4) E HYBRID DESIGN LOCK - `CODE_CHANGED: NO`
 - **[x] E Hybrid design lock authored (2026-12-05, `E_HYBRID_DESIGN_STATUS: PASS`):** `06_RESEARCH/E_HYBRID_DESIGN.md`. Hybrid = HTF (D1) POI owns the trade, E confirms on H1 inside the sweep episode; D1 POI armed -> R2 sweep -> `bar >= from_bar` -> `bar >= knowable_at`. Pure-E spray rejected. No code, no constant, no run.
 - **[ ] Architect accept option - RECOMMENDED `E1` (research-only parallel book, tag-owned M-RESEARCH).** E0 = stay dark (fallback). E2 = gated product enable, later only: needs E1 PASS + D7 risk split + D8 episode ledger + explicit authorisation. No mixed-book enable in any step.

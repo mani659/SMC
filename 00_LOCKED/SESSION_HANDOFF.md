@@ -1,5 +1,17 @@
 # SESSION HANDOFF - SMC BOT
 
+## 2026-12-06 - E1 IMPLEMENTED: E-OWNED PARALLEL BOOK (RESEARCH ONLY) - `LOGIC_CHANGED: YES` (research book only)
+
+- **Authority:** Lead Architect, *E1 IMPLEMENT - RESEARCH-ONLY PARALLEL BOOK* (after `E_HYBRID_DESIGN.md` §5.2 option E1 at `7be85e0`; code baseline `6aced4e` = O3 + R7-O1).
+- **Built:** `04_SRC/smc/orchestration/research_books.py` (additive: `tag_owned_tiers` / `e_research_tiers`, `HybridCompletion` + `HybridBookAudit`, `assert_funnel_closes` / `first_zero_stage`), `06_RESEARCH/scripts/e1_parallel_book.py`, `06_RESEARCH/scripts/e1_compare_runs.py`, `04_SRC/tests/test_e1_parallel_book.py`. **No existing file edited**; `locked_constants.py` diff empty.
+- **Product path untouched:** the book is `ProductMenuEngine(tiers=e_research_tiers())` - DAY = E only, mid tiers empty. `PRODUCT_MENU_TIERS` / `_DAY_TRIGGERS` / `_TIER_ADF` unchanged, `product_default_unchanged()` asserted in both runs. **`PRODUCT_DEFAULT_E: NO`.** No mixed-book enable.
+- **Preconditions:** armed D1 POI -> R2 sweep opens the one-shot episode -> `peak2 >= from_bar` -> `completion >= knowable_at`. `HybridBookAudit.assert_no_pre_anchor()` is fail-loud and runs before artefacts: **0 pre-anchor completions**.
+- **W1 (frozen 6m, dual run):** 35,725 M5 bars, 249 batches, 0 errors, 286 armed POIs, 41 DAY episodes, **14,161 E evaluations (parity with `branch_e_closeout_6m`)**, funnel **41 / 14,161 / 0 / 0 / 0 / 0**, first zero = `completions`. **`E_ROUTES_PLACES_FILLS: 0/0/0`.**
+- **Gate named (M5):** anchor-released superset on the same W1 completes **3** neckline breaks (EQH 352 of 111,056; zone/RSI 66); the anchored book completes 0 => the gate is **episode chronology (E2-1)**, the dominant geometric filter being the frozen EQH 4.5 pips.
+- **Determinism (M1):** run1 == run2 (funnel, counts, episodes, M7, all 7 artefact SHA-256); `DUAL_RUN_COMPARISON.json` `DETERMINISTIC: true`. **Suite 1613 passed / 7 skipped** (+19).
+- **Residuals:** M3/M7 are structurally enforced but vacuously exercised in this window (0 completions / 0 routes); A/B/C controls **N/A** (no shared code changed); W2 not run; no PF/expectancy/edge claim; `0/0/0` = "no material in window".
+- **NEXT ACTION (single):** Architect **accept E1 + commit, or rollback**. Then the queue: D3 erratum remainder | F control isolation (D6) | risk split (D7) | episode-ledger export (D8) | costed A diagnostic | E2 gated-enable decision | A-P2/A-P3 | mid-tier C2.
+
 ## 2026-12-05 (4) - E HYBRID DESIGN LOCK (DOCS ONLY) - `LOGIC_CHANGED: NO`
 
 - **Authority:** Lead Architect, *E HYBRID DESIGN LOCK - DOCS ONLY* (precondition fixed by E2-1 at `362ab7e`). No `04_SRC` file touched, no constant written, `locked_constants.py` diff empty, no run executed.
